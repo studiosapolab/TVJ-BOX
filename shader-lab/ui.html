@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shader Lab — Mali-400</title>
+<title>Shader Lab — TVJ-BOX</title>
 <style>
   :root{
     --bg:#15161a; --panel:#1e1f24; --panel2:#262830; --line:#33363f;
@@ -74,8 +74,8 @@
     <div class="stat"><b id="stFps">–</b><i>FPS</i></div>
     <div class="stat"><b id="stApp">–</b><i>CPU app</i></div>
     <div class="stat"><b id="stXorg">–</b><i>CPU Xorg</i></div>
-    <button class="btn" id="btnPause" title="Pausa/riprendi il tempo (u_time)">⏸ Pausa</button>
-    <button class="btn danger" id="btnQuit" title="Chiude l'app e la finestra video">✕ Chiudi app</button>
+    <button class="btn" id="btnPause" title="Pause/resume time (u_time)">⏸ Pause</button>
+    <button class="btn danger" id="btnQuit" title="Close the app and video window">✕ Quit</button>
   </div>
 </header>
 
@@ -85,14 +85,14 @@
       <h2>Shader</h2>
       <div class="shader-list" id="shaderList"></div>
       <div class="row" style="margin-top:10px;margin-bottom:0">
-        <button class="btn small" id="btnReload">↻ Ricarica shader</button>
-        <button class="btn small" id="btnNext">⏭ Prossimo</button>
+        <button class="btn small" id="btnReload">↻ Reload shaders</button>
+        <button class="btn small" id="btnNext">⏭ Next</button>
       </div>
     </div>
     <div class="card">
       <h2>Tempo &amp; beat</h2>
       <div class="row">
-        <label class="lbl">Velocità tempo</label>
+        <label class="lbl">Time speed</label>
         <input type="range" id="timeSpeed" min="0" max="3" step="0.05" value="1">
         <span class="val" id="timeSpeedVal">1.00×</span>
       </div>
@@ -117,15 +117,15 @@
   <section>
     <div id="error" role="alert"></div>
     <div class="card">
-      <h2>Sorgente di prova</h2>
+      <h2>Test Source</h2>
       <div class="grid2">
         <div>
           <div class="row">
-            <label class="lbl">Video test (GStreamer)</label>
+            <label class="lbl">Test pattern (GStreamer)</label>
             <select id="selPattern"></select>
           </div>
           <div class="row">
-            <label class="lbl">Immagine</label>
+            <label class="lbl">Image</label>
             <select id="selImage"></select>
           </div>
           <div class="row">
@@ -139,19 +139,19 @@
             <select id="selCanvas"></select>
           </div>
           <p class="muted" style="margin-top:10px">
-            Metti tuoi file in <code>~/shader-lab/media/</code> (PNG/JPG oppure OGV/MP4/WebM/MKV se il codec è disponibile).
-            La finestra video si apre sullo schermo della box; questa pagina la controlla da qualsiasi browser della rete.
+            Drop your files into <code>~/shader-lab/media/</code> (PNG/JPG or OGV/MP4/WebM/MKV if the codec is available).
+            The video window opens on the box's HDMI output; this page controls it from any browser on the network.
           </p>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Effetto attivo</h2>
+      <h2>Active Effect</h2>
       <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
         <strong id="shaderName" style="font-size:17px">–</strong>
         <span class="pill" id="shaderId"></span>
-        <button class="btn small" id="btnReset" style="margin-left:auto">↺ Reset slider</button>
+        <button class="btn small" id="btnReset" style="margin-left:auto">↺ Reset sliders</button>
       </div>
       <p class="desc" id="shaderDesc"></p>
       <div id="uniformBox"></div>
@@ -159,8 +159,8 @@
   </section>
 </main>
 <footer>
-  Pipeline: sorgente → <code>glupload</code> → <code>glcolorconvert</code> → <code>glshader</code> (GLSL ES 1.00) → <code>glimagesink</code> su Mali-400 (lima, EGL/GLES2).
-  Uniform globali disponibili negli shader: <code>u_time</code>, <code>u_pulse</code>, <code>u_aspect</code>, <code>u_height</code>.
+  Pipeline: source → <code>glupload</code> → <code>glcolorconvert</code> → <code>glshader</code> (GLSL ES 1.00) → <code>glimagesink</code> (EGL/GLES2).
+  Global uniforms available in shaders: <code>u_time</code>, <code>u_pulse</code>, <code>u_aspect</code>, <code>u_height</code>.
 </footer>
 
 <script>
@@ -224,8 +224,8 @@ function buildMedia() {
   if (cur.kind === 'video' && m.videos.includes(cur.value)) selected.video = cur.value;
   if (key !== lastMediaKey) {
     lastMediaKey = key;
-    selected.image = fill($('selImage'), m.images, '— nessuna immagine —', selected.image);
-    selected.video = fill($('selVideo'), m.videos, '— nessun video —', selected.video);
+    selected.image = fill($('selImage'), m.images, '— no images —', selected.image);
+    selected.video = fill($('selVideo'), m.videos, '— no videos —', selected.video);
     $('selImage').disabled = !m.images.length;
     $('selVideo').disabled = !m.videos.length;
   }
@@ -281,7 +281,7 @@ function renderUniforms(s, values) {
   const box = $('uniformBox');
   box.innerHTML = '';
   if (!s.uniforms.length) {
-    box.innerHTML = '<p class="muted">Questo shader non ha slider: usa solo il tempo (u_time) e il pulse.</p>';
+    box.innerHTML = '<p class="muted">This shader has no sliders: it uses time (u_time) and pulse only.</p>';
     return;
   }
   for (const u of s.uniforms) {
@@ -326,7 +326,7 @@ function applyState(first) {
     $('bpm').value = s.bpm; $('bpmVal').textContent = Math.round(s.bpm);
     $('pulseAmt').value = s.pulse_amount; $('pulseAmtVal').textContent = Number(s.pulse_amount).toFixed(2);
     $('cycleOn').checked = !!s.cycle.enabled; $('cycleSec').value = s.cycle.seconds;
-    $('btnPause').textContent = s.paused ? '▶ Riprendi' : '⏸ Pausa';
+    $('btnPause').textContent = s.paused ? '▶ Resume' : '⏸ Pause';
   } else {
     buildMedia();
   }
@@ -348,9 +348,9 @@ function applyState(first) {
   const gl = $('glInfo');
   if (st.gl) gl.textContent = st.gl + ' · GLES 2.0 · GLSL ES 1.00';
   const badge = $('statusBadge');
-  if (st.error) { badge.textContent = '⚠ errore'; badge.style.color = 'var(--warn)'; badge.style.borderColor = 'var(--warn)'; }
+  if (st.error) { badge.textContent = '⚠ error'; badge.style.color = 'var(--warn)'; badge.style.borderColor = 'var(--warn)'; }
   else if (st.running) { badge.textContent = '● ' + s.shader; badge.style.color = 'var(--ok)'; badge.style.borderColor = 'var(--ok)'; }
-  else { badge.textContent = '○ fermo'; badge.style.color = ''; badge.style.borderColor = ''; }
+  else { badge.textContent = '○ stopped'; badge.style.color = ''; badge.style.borderColor = ''; }
   const eb = $('error');
   if (st.error) { eb.textContent = '⚠ ' + st.error; eb.classList.add('show'); }
   else { eb.classList.remove('show'); eb.textContent = ''; }
@@ -393,13 +393,13 @@ $('cycleOn').onchange = () => post({cmd:'set_cycle', enabled:$('cycleOn').checke
 $('cycleSec').onchange = () => post({cmd:'set_cycle', seconds:parseFloat($('cycleSec').value) || 8});
 $('btnPause').onclick = () => {
   const paused = !(ST && ST.settings.paused);
-  $('btnPause').textContent = paused ? '▶ Riprendi' : '⏸ Pausa';
+  $('btnPause').textContent = paused ? '▶ Resume' : '⏸ Pause';
   post({cmd:'set_time', paused});
 };
 $('btnNext').onclick = () => post({cmd:'cycle_next'});
 $('btnReset').onclick = () => { post({cmd:'uniforms_reset'}); };
 $('btnReload').onclick = () => { activeId = null; post({cmd:'reload'}); };
-$('btnQuit').onclick = () => { if (confirm('Chiudere Shader Lab e la finestra video?')) post({cmd:'quit'}); };
+$('btnQuit').onclick = () => { if (confirm('Close Shader Lab and the video window?')) post({cmd:'quit'}); };
 </script>
 </body>
 </html>

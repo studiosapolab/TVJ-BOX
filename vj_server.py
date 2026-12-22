@@ -3344,9 +3344,9 @@ class VJ(object):
 
 
 # ---------------------------------------------------------------- web UI
-HTML = r"""<!doctype html><html lang="it"><head><meta charset="utf-8">
+HTML = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>MX9 VJ</title>
+<title>TVJ-BOX</title>
 <style>
 :root{--bg:#0b0c10;--card:#14161d;--card2:#1c1f29;--line:#262a36;--txt:#eef1f6;--mut:#8b93a7;--acc:#00e5a0;--acc2:#ff8a00;--red:#e04f5f;--r:10px}
 *{box-sizing:border-box}
@@ -3509,7 +3509,7 @@ details.fold:not([open])>summary.foldtitle::after{content:"▸";color:var(--mut)
 <header>
   <div class="brand">
     <span id="beatled" class="dot"></span>
-    <span>MX9 VJ</span>
+    <span>TVJ-BOX</span>
     <span id="hclip" class="mut" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">-</span>
   </div>
   <div class="pills">
@@ -3523,9 +3523,9 @@ details.fold:not([open])>summary.foldtitle::after{content:"▸";color:var(--mut)
 <div class="grid">
   <details class="card" open id="card-audio">
     <summary class="ctitle"><span>Audio &amp; Beat Engine</span><span id="audio-hint" class="mut">-</span><span id="asrc_lbl" class="mut">-</span></summary>
-    <div class="helper">Il battito alimenta gli eventi e i livelli audio guidano gli effetti. Se la confidenza è bassa, alza il Gain; se i colpi falsi sono frequenti, alza la Soglia.</div>
+    <div class="helper">The beat drives triggers and audio levels modulate effects. If confidence is low, raise Gain; if false beats happen often, raise Threshold.</div>
     <details class="fold" open id="analysissection">
-      <summary class="foldtitle">Analisi audio <span class="foldhint" id="analysis-hint">-</span></summary>
+      <summary class="foldtitle">Audio Analysis <span class="foldhint" id="analysis-hint">-</span></summary>
     <div class="meters">
       <div class="m"><div class="mtop"><span>BASS</span><span id="vbass">0%</span></div><div class="mbar"><div id="mbass" class="mfill"></div></div></div>
       <div class="m"><div class="mtop"><span>MID</span><span id="vmid">0%</span></div><div class="mbar"><div id="mmid" class="mfill mid"></div></div></div>
@@ -3534,77 +3534,77 @@ details.fold:not([open])>summary.foldtitle::after{content:"▸";color:var(--mut)
     </div>
     <div id="bstrip" class="bstrip"></div>
     <div class="row" style="justify-content:space-between">
-      <span class="mut">Confidenza: <b id="aconf" style="color:var(--txt)">0%</b></span>
+      <span class="mut">Confidence: <b id="aconf" style="color:var(--txt)">0%</b></span>
       <span id="afallback" class="mut" style="color:var(--acc2)"></span>
     </div>
     </details>
     <div class="row">
-      <select id="audio_source" title="Scegli il microfono, il BPM di prova o disattiva l'analisi" onchange="setcfg({audio_source:this.value})">
-        <option value="auto">Mic USB (auto)</option>
+      <select id="audio_source" title="Choose a microphone, demo BPM clock, or disable analysis" onchange="setcfg({audio_source:this.value})">
+        <option value="auto">USB / Webcam Mic (auto)</option>
         <option value="demo">Demo BPM</option>
         <option value="off">Audio Off</option>
       </select>
       <span id="demowrap" style="display:none;align-items:center;gap:4px" class="mut">BPM <input id="demo_bpm" type="number" min="40" max="220" style="width:66px" onchange="setcfg({demo_bpm:+this.value})"></span>
     </div>
     <details class="fold" open id="gainsection">
-      <summary class="foldtitle">Gain ingresso <span class="foldhint" id="gain-hint">-</span></summary>
+      <summary class="foldtitle">Input Gain <span class="foldhint" id="gain-hint">-</span></summary>
       <div class="row">
-      <div class="sl" title="Guadagno microfono in dB (negativo = attenua segnale alto, 0 dB = 1.0x)">Gain<input id="audio_gain" type="range" min="-18" max="24" step="1" oninput="onGainDbInput(this.value)" onchange="setGainDb(this.value)"><b id="gainVal" style="min-width:68px">+12 dB</b></div>
+      <div class="sl" title="Microphone gain in dB (negative attenuates loud signal, 0 dB = 1.0x)">Gain<input id="audio_gain" type="range" min="-18" max="24" step="1" oninput="onGainDbInput(this.value)" onchange="setGainDb(this.value)"><b id="gainVal" style="min-width:68px">+12 dB</b></div>
       </div>
     </details>
   </details>
 
   <details class="card" open id="card-playback">
     <summary class="ctitle"><span>Playback</span><span id="hmode" class="mut">-</span></summary>
-    <div class="helper">Beat Auto segue la musica quando il BPM è affidabile; altrimenti passa temporaneamente al timer. A tempo cambia clip ogni X secondi. Video intero arriva alla fine del file e poi sceglie un altro clip. Fluido evita il crossfade; Crossfade miscela due clip.</div>
+    <div class="helper">Beat Auto follows the music when BPM is reliable, otherwise falls back to timed switching. Timed switches clips every X seconds. Full Video plays to the end before picking another clip. Smooth skips crossfading; Crossfade mixes two decks.</div>
     <div class="row">
       <button onclick="cmd({action:'prev'})">⏮</button>
-      <button id="bpause" class="warn" onclick="cmd({action:'toggle_pause'})">⏯ Pausa</button>
+      <button id="bpause" class="warn" onclick="cmd({action:'toggle_pause'})">⏯ Pause</button>
       <button onclick="cmd({action:'next'})">⏭</button>
       <button onclick="cmd({action:'seek_random'})">🎲 Seek</button>
     </div>
     <div class="row">
       <div class="seg" id="modeseg">
-        <button data-mode="beat" title="Cambia clip ogni N beat; torna allo stesso punto casuale ogni M beat e lo sostituisce ogni P beat" onclick="setcfg({mode:'beat'})">Beat Auto</button>
-        <button data-mode="timed" title="Nuovo clip casuale ogni X secondi; Random Start sceglie inizio o punto casuale" onclick="setcfg({mode:'timed'})">A tempo</button>
-        <button data-mode="full" title="Riproduce il video dall'inizio alla fine, poi passa a un altro clip casuale" onclick="setcfg({mode:'full'})">Video intero</button>
+        <button data-mode="beat" title="Switch clip every N beats; loop back to the same random cue every M beats and pick a new cue every P beats" onclick="setcfg({mode:'beat'})">Beat Auto</button>
+        <button data-mode="timed" title="Pick a new random clip every X seconds; Random Start chooses start or random timestamp" onclick="setcfg({mode:'timed'})">Timed</button>
+        <button data-mode="full" title="Play video from start to end, then switch to another random clip" onclick="setcfg({mode:'full'})">Full Video</button>
       </div>
     </div>
     <div class="row">
       <div class="seg" id="xfmseg">
-        <button data-xfm="smooth" onclick="setcfg({crossfade_mode:'smooth'})">Fluido</button>
+        <button data-xfm="smooth" onclick="setcfg({crossfade_mode:'smooth'})">Smooth</button>
         <button data-xfm="mix" onclick="setcfg({crossfade_mode:'mix'})">Crossfade</button>
       </div>
-      <select id="fitmode" title="Contain mostra tutto il fotogramma con bande; Fill riempie il canvas ritagliando i bordi" onchange="setcfg({fit:this.value})">
-        <option value="contain">Adatta tutto</option><option value="cover">Riempi, ritaglia</option>
+      <select id="fitmode" title="Contain shows the full frame with bars; Cover fills the canvas by cropping edges" onchange="setcfg({fit:this.value})">
+        <option value="contain">Fit (Contain)</option><option value="cover">Fill (Cover)</option>
       </select>
       <div class="sl" id="xfwrap">Fade <input id="xfade" type="range" min="0" max="40" oninput="xfadeVal.textContent=(this.value/10).toFixed(1)+'s'" onchange="setcfg({crossfade_seconds:this.value/10})"><b id="xfadeVal">1.2s</b></div>
-      <button id="brand" class="sm" title="Usato da A tempo e dai nuovi clip in Beat Auto; Video intero parte sempre dall'inizio" onclick="toggleRand()">Random Start</button>
+      <button id="brand" class="sm" title="Used by Timed mode and new clips in Beat Auto; Full Video always starts from the beginning" onclick="toggleRand()">Random Start</button>
     </div>
     <div class="row" id="timedrow" style="display:none">
-        <span class="mut" title="Durata di ogni clip in A tempo e nel fallback temporizzato di Beat Auto">Secondi per clip</span>
-      <input id="clip_seconds" type="number" min="3" max="9999" step="1" style="width:88px" title="Durata prima del prossimo clip; alla fine del file il video riparte dall'inizio" onchange="setcfg({clip_seconds:Math.min(9999,Math.max(3,+this.value||3))})">
+        <span class="mut" title="Duration of each clip in Timed mode and Beat Auto fallback">Seconds per clip</span>
+      <input id="clip_seconds" type="number" min="3" max="9999" step="1" style="width:88px" title="Duration before switching clips; video loops if shorter" onchange="setcfg({clip_seconds:Math.min(9999,Math.max(3,+this.value||3))})">
     </div>
     <details class="fold" id="camsection">
-      <summary class="foldtitle">Camera &amp; Overlay <span id="cammsg" class="foldhint">spenta</span></summary>
+      <summary class="foldtitle">Camera &amp; Overlay <span id="cammsg" class="foldhint">off</span></summary>
       <div style="padding-top:8px">
       <div class="row" style="justify-content:space-between;margin-top:0">
-        <span class="mut">Modalità e sorgente</span>
+        <span class="mut">Mode &amp; source</span>
       </div>
       <div class="row">
         <div class="seg" id="cammseg">
           <button data-cm="off" onclick="setCamMode('off')">Off</button>
           <button data-cm="overlay" onclick="setCamMode('overlay')">Overlay</button>
           <button data-cm="pip" onclick="setCamMode('pip')">PiP</button>
-          <button data-cm="full" onclick="setCamMode('full')">Schermo intero</button>
+          <button data-cm="full" onclick="setCamMode('full')">Fullscreen</button>
         </div>
       </div>
       <div class="row">
         <div class="seg" id="camiseg">
-          <button data-ci="usb" onclick="setCamInput('usb')">📷 Webcam USB</button>
-          <button data-ci="phone" onclick="setCamInput('phone')">📱 Telefono</button>
+          <button data-ci="usb" onclick="setCamInput('usb')">📷 USB Webcam</button>
+          <button data-ci="phone" onclick="setCamInput('phone')">📱 Phone</button>
         </div>
-        <button id="bphone" class="sm" style="display:none" onclick="togglePhone()">▶ Avvia Telefono</button>
+        <button id="bphone" class="sm" style="display:none" onclick="togglePhone()">▶ Start Phone</button>
       </div>
       <div class="row" id="camblendrow" style="display:none">
         <div class="seg" id="cambseg" style="flex-wrap:wrap">
@@ -3617,75 +3617,75 @@ details.fold:not([open])>summary.foldtitle::after{content:"▸";color:var(--mut)
         </div>
       </div>
       <div class="row" id="camthreshrow" style="display:none">
-        <div class="sl">Soglia <input id="camthresh" type="range" min="0" max="100" oninput="onCamThresh(this.value)" onchange="onCamThresh(this.value,true)"><b id="camthreshVal">35%</b></div>
+        <div class="sl">Threshold <input id="camthresh" type="range" min="0" max="100" oninput="onCamThresh(this.value)" onchange="onCamThresh(this.value,true)"><b id="camthreshVal">35%</b></div>
       </div>
       <div class="row" id="camalpharow" style="display:none">
-        <div class="sl">Opacità <input id="camalpha" type="range" min="10" max="100" oninput="onCamAlpha(this.value)" onchange="onCamAlpha(this.value,true)"><b id="camalphaVal">50%</b></div>
+        <div class="sl">Opacity <input id="camalpha" type="range" min="10" max="100" oninput="onCamAlpha(this.value)" onchange="onCamAlpha(this.value,true)"><b id="camalphaVal">50%</b></div>
         <button id="bcamreact" class="sm" onclick="toggleCamReact()">🎵 Audio</button>
       </div>
       <div id="camctrlrow" style="display:none">
         <div class="row" style="justify-content:space-between;margin-top:4px">
-          <span class="mut">Impostazioni webcam <span style="opacity:.75">(luminosità/saturazione: driver · contrasto/nitidezza: software)</span></span>
+          <span class="mut">Webcam settings <span style="opacity:.75">(brightness/saturation: driver · contrast/sharpness: software)</span></span>
           <button class="sm" onclick="resetCamCtrls()">Reset 127</button>
         </div>
-        <div class="row"><div class="sl">Luminosità <input id="cambri" type="range" min="0" max="255" oninput="onCamCtrl('camera_brightness',this.value,'cambriVal')" onchange="onCamCtrl('camera_brightness',this.value,'cambriVal',true)"><b id="cambriVal">127</b></div></div>
-        <div class="row"><div class="sl">Saturazione <input id="camsat" type="range" min="0" max="255" oninput="onCamCtrl('camera_saturation',this.value,'camsatVal')" onchange="onCamCtrl('camera_saturation',this.value,'camsatVal',true)"><b id="camsatVal">127</b></div></div>
-        <div class="row"><div class="sl">Contrasto <input id="camcon" type="range" min="0" max="255" oninput="onCamCtrl('camera_contrast',this.value,'camconVal')" onchange="onCamCtrl('camera_contrast',this.value,'camconVal',true)"><b id="camconVal">127</b></div></div>
-        <div class="row"><div class="sl">Nitidezza <input id="campshar" type="range" min="0" max="255" oninput="onCamCtrl('camera_sharpness',this.value,'campsharVal')" onchange="onCamCtrl('camera_sharpness',this.value,'campsharVal',true)"><b id="campsharVal">127</b></div></div>
+        <div class="row"><div class="sl">Brightness <input id="cambri" type="range" min="0" max="255" oninput="onCamCtrl('camera_brightness',this.value,'cambriVal')" onchange="onCamCtrl('camera_brightness',this.value,'cambriVal',true)"><b id="cambriVal">127</b></div></div>
+        <div class="row"><div class="sl">Saturation <input id="camsat" type="range" min="0" max="255" oninput="onCamCtrl('camera_saturation',this.value,'camsatVal')" onchange="onCamCtrl('camera_saturation',this.value,'camsatVal',true)"><b id="camsatVal">127</b></div></div>
+        <div class="row"><div class="sl">Contrast <input id="camcon" type="range" min="0" max="255" oninput="onCamCtrl('camera_contrast',this.value,'camconVal')" onchange="onCamCtrl('camera_contrast',this.value,'camconVal',true)"><b id="camconVal">127</b></div></div>
+        <div class="row"><div class="sl">Sharpness <input id="campshar" type="range" min="0" max="255" oninput="onCamCtrl('camera_sharpness',this.value,'campsharVal')" onchange="onCamCtrl('camera_sharpness',this.value,'campsharVal',true)"><b id="campsharVal">127</b></div></div>
       </div>
       </div>
     </details>
   </details>
 
   <details class="card full" open id="card-trigger">
-    <summary class="ctitle"><span>Trigger beat</span><span class="mut" id="trigger-hint">-</span></summary>
+    <summary class="ctitle"><span>Beat Triggers</span><span class="mut" id="trigger-hint">-</span></summary>
       <div class="paramgrid" id="triggergrid">
-      <div class="param beatparam"><label>Cambia clip dopo</label><div id="clipbeats" class="beatchoices"></div><div class="helper">0 disattiva. Priorità: clip &gt; nuovo punto &gt; ripetizione.</div></div>
-      <div class="param beatparam"><label>Torna allo stesso punto ogni</label><div id="repeatbeats" class="beatchoices"></div><div class="helper">Ripete il segmento dal punto casuale già scelto. 0 disattiva.</div></div>
-      <div class="param beatparam"><label>Nuovo punto casuale ogni</label><div id="seekbeats" class="beatchoices"></div><div class="helper">Sceglie un altro punto dello stesso video. 0 disattiva.</div></div>
-      <div class="param beatparam"><label>Evento effetto ogni</label><div id="effectbeats" class="beatchoices"></div></div>
-      <div class="param"><label for="ebact">Azione all'evento</label><select id="ebact" onchange="setcfg({effect_beat_action:this.value})"><option value="random">Casuale dal pool</option><option value="toggle">Attiva / disattiva</option><option value="cycle">Prossimo effetto</option></select><div class="helper">Il pool si seleziona con le caselle degli effetti sotto.</div></div>
-      <div class="param beatparam"><label>Mantieni effetto</label><div id="effectduration" class="beatchoices"></div><div class="helper">0 = fino al prossimo evento.</div></div>
+      <div class="param beatparam"><label>Switch clip after</label><div id="clipbeats" class="beatchoices"></div><div class="helper">0 disables. Priority: clip &gt; seek &gt; repeat.</div></div>
+      <div class="param beatparam"><label>Loop back to cue every</label><div id="repeatbeats" class="beatchoices"></div><div class="helper">Repeats segment from the chosen random cue. 0 disables.</div></div>
+      <div class="param beatparam"><label>New random cue every</label><div id="seekbeats" class="beatchoices"></div><div class="helper">Jumps to a new timestamp in the same video. 0 disables.</div></div>
+      <div class="param beatparam"><label>Effect event every</label><div id="effectbeats" class="beatchoices"></div></div>
+      <div class="param"><label for="ebact">On effect event</label><select id="ebact" onchange="setcfg({effect_beat_action:this.value})"><option value="random">Random from pool</option><option value="toggle">Toggle on/off</option><option value="cycle">Next effect</option></select><div class="helper">Select the pool using the checkboxes below.</div></div>
+      <div class="param beatparam"><label>Keep effect for</label><div id="effectduration" class="beatchoices"></div><div class="helper">0 = until next event.</div></div>
       </div>
   </details>
 
   <details class="card full" open id="card-effects">
-    <summary class="ctitle"><span>Effetti GPU &amp; Mapping Audio</span><span class="mut" id="fx-hint">-</span></summary>
+    <summary class="ctitle"><span>GPU Effects &amp; Audio Mapping</span><span class="mut" id="fx-hint">-</span></summary>
       <div class="row" style="margin-top:0">
-        <button class="sm" onclick="setAllFxPool(true)">Tutti</button>
-        <button class="sm" onclick="setAllFxPool(false)">Nessuno</button>
-        <button id="breact" class="sm" onclick="toggleReact()">Reattivo Audio</button>
+        <button class="sm" onclick="setAllFxPool(true)">All</button>
+        <button class="sm" onclick="setAllFxPool(false)">None</button>
+        <button id="breact" class="sm" onclick="toggleReact()">Audio Reactive</button>
         <div class="seg" id="fxmseg">
           <button data-fxm="auto" onclick="setcfg({effect_mode:'auto'})">Auto Beat</button>
-          <button data-fxm="fixed" onclick="setcfg({effect_mode:'fixed'})">Fisso</button>
+          <button data-fxm="fixed" onclick="setcfg({effect_mode:'fixed'})">Fixed</button>
           <button data-fxm="off" onclick="setcfg({effect_mode:'off'})">Off</button>
         </div>
       </div>
     <div class="fold" id="fxsection">
-      <div class="foldtitle">Elenco effetti e mapping <span class="foldhint">pool auto · parametri · gradient</span></div>
-    <div class="helper">Spunta gli effetti ammessi nel pool Auto. Cliccare il nome attiva l'effetto in modalità Fisso; Auto Beat torna a ruotare il pool.</div>
+      <div class="foldtitle">Effects list &amp; audio mapping <span class="foldhint">auto pool · params · gradient</span></div>
+    <div class="helper">Check effects allowed in the Auto pool. Clicking a name activates it in Fixed mode; Auto Beat resumes rotating through the pool.</div>
     <div id="fxgrid" class="fxgrid"></div>
     <div class="mapcard">
       <div id="fxdescription" class="helper"></div>
       <div id="fxparams" class="paramgrid"></div>
       <div class="row" style="justify-content:space-between;margin-top:0">
-        <span class="mut">Intensità guidata da: <b id="mapfx" style="color:var(--acc);text-transform:uppercase">-</b></span>
+        <span class="mut">Intensity driven by: <b id="mapfx" style="color:var(--acc);text-transform:uppercase">-</b></span>
         <select id="mapsrc" onchange="saveFxMap()">
           <option value="beat_pulse">Beat Pulse</option>
           <option value="bass">Bass (60-250Hz)</option>
           <option value="mid">Mid (300-2kHz)</option>
           <option value="high">High (2-7kHz)</option>
           <option value="energy">Energy / Level</option>
-          <option value="none">Fisso (nessun audio)</option>
+          <option value="none">Fixed (no audio)</option>
         </select>
       </div>
       <div class="row">
-        <div class="sl" title="Intensità minima anche quando l'audio è silenzioso">Base<input id="mapbase" type="range" min="0" max="100" oninput="mapbaseVal.textContent=this.value+'%'" onchange="saveFxMap()"><b id="mapbaseVal">25%</b></div>
-        <div class="sl" title="Quanto l'intensità aumenta quando la sorgente audio raggiunge il massimo">Risposta<input id="mapamt" type="range" min="0" max="120" oninput="mapamtVal.textContent=this.value+'%'" onchange="saveFxMap()"><b id="mapamtVal">75%</b></div>
+        <div class="sl" title="Minimum intensity even when audio is silent">Base<input id="mapbase" type="range" min="0" max="100" oninput="mapbaseVal.textContent=this.value+'%'" onchange="saveFxMap()"><b id="mapbaseVal">25%</b></div>
+        <div class="sl" title="How much intensity increases when the audio source peaks">Response<input id="mapamt" type="range" min="0" max="120" oninput="mapamtVal.textContent=this.value+'%'" onchange="saveFxMap()"><b id="mapamtVal">75%</b></div>
       </div>
-      <div class="helper">Formula: intensità = Base + Risposta × livello della sorgente, limitata a 120%. Disattiva Reattivo Audio per usare solo la Base.</div>
+      <div class="helper">Formula: intensity = Base + Response × source level, capped at 120%. Turn off Audio Reactive to use Base only.</div>
       <div class="row" style="align-items:center;gap:8px;margin-top:8px">
-        <span class="mut">Gradient (nero → colore):</span>
+        <span class="mut">Gradient (black → color):</span>
         <input id="gradcol" type="color" value="#ff2288" style="width:38px;height:26px;padding:1px;border:1px solid var(--bd);border-radius:6px;background:var(--bg2);cursor:pointer" oninput="sendGradCol(this.value)" onchange="sendGradCol(this.value,true)">
         <b id="gradhex" style="font-size:12px;letter-spacing:.03em">#ff2288</b>
       </div>
@@ -3694,67 +3694,67 @@ details.fold:not([open])>summary.foldtitle::after{content:"▸";color:var(--mut)
   </details>
 
   <details class="card full" id="card-library">
-    <summary class="ctitle"><span>Libreria Clip <span id="mcount"></span></span><span class="mut">upload · play · gestisci</span></summary>
+    <summary class="ctitle"><span>Clip Library <span id="mcount"></span></span><span class="mut">upload · play · manage</span></summary>
       <div class="row" style="margin-top:10px">
         <input id="up" type="file" multiple accept="video/*">
-        <button class="sm" onclick="upload()">⬆ Carica</button>
+        <button class="sm" onclick="upload()">⬆ Upload</button>
         <span id="upres" class="mut"></span>
-        <select id="libsort" onchange="setLibSort(this.value)" title="Ordina libreria" style="margin-left:auto">
-          <option value="name_asc">Nome (A→Z)</option>
-          <option value="date_desc">Data (più recenti)</option>
-          <option value="date_asc">Data (più vecchi)</option>
-          <option value="size_desc">Dimensione (più grandi)</option>
-          <option value="size_asc">Dimensione (più piccoli)</option>
+        <select id="libsort" onchange="setLibSort(this.value)" title="Sort library" style="margin-left:auto">
+          <option value="name_asc">Name (A→Z)</option>
+          <option value="date_desc">Date (newest)</option>
+          <option value="date_asc">Date (oldest)</option>
+          <option value="size_desc">Size (largest)</option>
+          <option value="size_asc">Size (smallest)</option>
         </select>
-        <button class="sm" id="libselall" onclick="toggleSelectAll()">☐ Tutti</button>
-        <button class="red sm" id="libdelmany" style="display:none" onclick="deleteSelected()">Elimina (0)</button>
-        <button class="sm" id="libview" onclick="toggleLibView(this)">☰ Lista</button>
+        <button class="sm" id="libselall" onclick="toggleSelectAll()">☐ All</button>
+        <button class="red sm" id="libdelmany" style="display:none" onclick="deleteSelected()">Delete (0)</button>
+        <button class="sm" id="libview" onclick="toggleLibView(this)">☰ List</button>
       </div>
       <div id="tcbox" class="tcbox" style="display:none">
-        <div class="mtop"><span id="tctext">Preparazione...</span><b id="tcpct">0%</b></div>
+        <div class="mtop"><span id="tctext">Preparing...</span><b id="tcpct">0%</b></div>
         <div class="mbar"><div id="tcbar" class="mfill"></div></div>
       </div>
       <ul id="media" class="list"></ul>
   </details>
 
   <details class="card full" id="warpsection">
-    <summary class="ctitle"><span>Calibrazione proiettore</span><span class="mut" id="warpstatus">griglia spenta</span></summary>
-      <div class="helper">Attiva la griglia sull’uscita HDMI, trascina i quattro vertici per adattare l’immagine alla superficie, poi salva per tornare alla modalità VJ.</div>
-      <button class="sm" id="warpstart" onclick="startProjection()">Avvia calibrazione</button>
-      <svg id="warppreview" viewBox="0 0 1000 562" style="width:min(100%,520px);display:block;margin:10px auto;background:#080b0b;border:1px solid var(--line);touch-action:none" aria-label="Anteprima griglia e punti di calibrazione">
+    <summary class="ctitle"><span>Projector Calibration</span><span class="mut" id="warpstatus">grid off</span></summary>
+      <div class="helper">Enable the grid on HDMI output, drag the four corners to fit your projection surface, then save to return to VJ mode.</div>
+      <button class="sm" id="warpstart" onclick="startProjection()">Start calibration</button>
+      <svg id="warppreview" viewBox="0 0 1000 562" style="width:min(100%,520px);display:block;margin:10px auto;background:#080b0b;border:1px solid var(--line);touch-action:none" aria-label="Grid preview and calibration handles">
         <path d="M0 0H1000V562H0Z M100 0V562 M200 0V562 M300 0V562 M400 0V562 M500 0V562 M600 0V562 M700 0V562 M800 0V562 M900 0V562 M0 56H1000 M0 112H1000 M0 168H1000 M0 224H1000 M0 281H1000 M0 337H1000 M0 393H1000 M0 449H1000 M0 505H1000" fill="none" stroke="#32d98b" stroke-opacity=".35"/>
         <path id="warppoly" fill="none" stroke="#4effa0" stroke-width="3"/>
         <g id="warpnodes"></g>
       </svg>
       <div class="paramgrid" id="warpgrid"></div>
-      <button class="sm" onclick="resetProjection()">Rettangolo</button>
-      <button class="sm warn" id="warpsave" onclick="saveAndExitProjection()">Salva e torna al VJ</button>
+      <button class="sm" onclick="resetProjection()">Rectangle</button>
+      <button class="sm warn" id="warpsave" onclick="saveAndExitProjection()">Save &amp; return to VJ</button>
   </details>
 
   <details class="card full" id="gensettings">
-    <summary class="ctitle"><span>Impostazioni generali</span><span class="mut" id="gensettings-hint">-</span></summary>
+    <summary class="ctitle"><span>General Settings</span><span class="mut" id="gensettings-hint">-</span></summary>
     <div style="padding-top:8px">
       <div class="paramgrid" id="gengrid">
         <div class="param">
-          <label>Rete Wi-Fi &amp; Hotspot</label>
-          <a href="/wifi" style="display:inline-flex;align-items:center;gap:6px;background:var(--card2);color:var(--txt);border:1px solid #818cf8;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600">Configurazione Wi-Fi / Hotspot →</a>
-          <div class="helper" style="margin:6px 0 0">Apre il portale captive (<code>http://10.42.0.1/</code>) quando l'hotspot è attivo, oppure mostra stato rete e credenziali <code>MX9-VJ-Setup</code>.</div>
+          <label>Wi-Fi Network &amp; Hotspot</label>
+          <a href="/wifi" style="display:inline-flex;align-items:center;gap:6px;background:var(--card2);color:var(--txt);border:1px solid #818cf8;border-radius:8px;padding:7px 12px;text-decoration:none;font-weight:600">Wi-Fi / Hotspot Setup →</a>
+          <div class="helper" style="margin:6px 0 0">Opens the captive portal (<code>http://10.42.0.1/</code>) when hotspot mode is active, or shows network status and setup AP credentials.</div>
         </div>
         <div class="param">
-          <label>Velocità aggiornamento pagina web</label>
+          <label>Web UI refresh rate</label>
           <div class="beatchoices" id="uirefseg" style="margin-top:6px">
-            <button type="button" data-ref="120" onclick="setUiRefresh('120')" title="Veloce: audio 120 ms · stato 2,5 s (default)">120ms</button>
-            <button type="button" data-ref="250" onclick="setUiRefresh('250')" title="Bilanciato: audio 250 ms · stato 3,5 s">250ms</button>
-            <button type="button" data-ref="500" onclick="setUiRefresh('500')" title="Leggero: audio 500 ms · stato 5 s">500ms</button>
-            <button type="button" data-ref="1000" onclick="setUiRefresh('1000')" title="Risparmio Wi-Fi: audio 1 s · stato 8 s">1s</button>
-            <button type="button" data-ref="2000" onclick="setUiRefresh('2000')" title="Minimo: audio 2 s · stato 15 s">2s</button>
-            <button type="button" data-ref="0" onclick="setUiRefresh('0')" title="Pausa polling (solo comandi / camera)">Pausa</button>
+            <button type="button" data-ref="120" onclick="setUiRefresh('120')" title="Fast: audio 120 ms · state 2.5 s (default)">120ms</button>
+            <button type="button" data-ref="250" onclick="setUiRefresh('250')" title="Balanced: audio 250 ms · state 3.5 s">250ms</button>
+            <button type="button" data-ref="500" onclick="setUiRefresh('500')" title="Light: audio 500 ms · state 5 s">500ms</button>
+            <button type="button" data-ref="1000" onclick="setUiRefresh('1000')" title="Wi-Fi saver: audio 1 s · state 8 s">1s</button>
+            <button type="button" data-ref="2000" onclick="setUiRefresh('2000')" title="Minimal: audio 2 s · state 15 s">2s</button>
+            <button type="button" data-ref="0" onclick="setUiRefresh('0')" title="Pause polling (commands / camera only)">Pause</button>
           </div>
           <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:400;font-size:12px;color:var(--mut);cursor:pointer">
             <input id="ui_refresh_cam" type="checkbox" onchange="setUiRefreshCam(this.checked)" style="accent-color:#818cf8">
-            Rallenta automaticamente (1 s / 8 s) mentre la camera telefono trasmette
+            Auto-throttle (1 s / 8 s) while streaming phone camera
           </label>
-          <div class="helper" style="margin:6px 0 0">Salvato solo su questo browser (es. PC veloce e telefono lento). Con polling attivo il LED beat resta fluido a 60 FPS in locale.</div>
+          <div class="helper" style="margin:6px 0 0">Saved per browser. While polling is active the beat LED stays smooth at 60 FPS locally.</div>
         </div>
       </div>
     </div>
@@ -3780,8 +3780,8 @@ for(let i=1;i<=32;i++){const d=document.createElement('div');d.className='bcell'
 
 const BEAT_CHOICES=[0,1,2,4,8,16,32,64,128,256,512,1024];
 const BEAT_KEYS={clipbeats:'clip_beats',effectbeats:'effect_beats',effectduration:'effect_duration_beats',seekbeats:'seek_beats',repeatbeats:'repeat_beats'};
-for(const [id,key] of Object.entries(BEAT_KEYS)){const box=document.getElementById(id);if(!box)continue;for(const n of BEAT_CHOICES){const b=document.createElement('button');b.type='button';b.dataset.beat=n;b.textContent=n===0?(id==='effectduration'?'∞':'Off'):n;b.title=n===0?(id==='effectduration'?'Mantieni fino al prossimo evento':'Disattivato'):n+' beat';b.onclick=()=>setcfg({[key]:n});box.appendChild(b)}}
-const WARP_NAMES=['Alto sinistra','Alto destra','Basso sinistra','Basso destra'];
+for(const [id,key] of Object.entries(BEAT_KEYS)){const box=document.getElementById(id);if(!box)continue;for(const n of BEAT_CHOICES){const b=document.createElement('button');b.type='button';b.dataset.beat=n;b.textContent=n===0?(id==='effectduration'?'∞':'Off'):n;b.title=n===0?(id==='effectduration'?'Keep until next event':'Disabled'):n+' beat';b.onclick=()=>setcfg({[key]:n});box.appendChild(b)}}
+const WARP_NAMES=['Top left','Top right','Bottom left','Bottom right'];
 function renderProjection(points){
   const box=document.getElementById('warpgrid'); if(!box)return;
   if(!box.children.length) WARP_NAMES.forEach((name,i)=>{
@@ -3805,42 +3805,42 @@ function renderProjection(points){
 }
 function saveProjection(){const points=WARP_NAMES.map((_,i)=>[0,1].map(j=>Number(document.getElementById('warp-'+i+'-'+j).value)/100));setcfg({projection_points:points})}
 function resetProjection(){renderProjection([[0,0],[1,0],[0,1],[1,1]]);saveProjection()}
-function startProjection(){document.getElementById('warpsection').open=true;setcfg({projection_calibration:true});document.getElementById('warpstatus').textContent='griglia HDMI attiva'}
-function saveAndExitProjection(){saveProjection();setcfg({projection_calibration:false});document.getElementById('warpsection').open=false;document.getElementById('warpstatus').textContent='salvata · griglia spenta';showToast('Proiezione salvata; modalità VJ ripristinata')}
+function startProjection(){document.getElementById('warpsection').open=true;setcfg({projection_calibration:true});document.getElementById('warpstatus').textContent='HDMI grid active'}
+function saveAndExitProjection(){saveProjection();setcfg({projection_calibration:false});document.getElementById('warpsection').open=false;document.getElementById('warpstatus').textContent='saved · grid off';showToast('Projection saved; VJ mode restored')}
 let dragWarp=-1;const warpSvg=document.getElementById('warppreview');
 warpSvg.addEventListener('pointerdown',e=>{const n=e.target.closest('circle[data-i]');if(!n)return;dragWarp=Number(n.dataset.i);warpSvg.setPointerCapture(e.pointerId)});
 warpSvg.addEventListener('pointermove',e=>{if(dragWarp<0)return;const r=warpSvg.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));document.getElementById('warp-'+dragWarp+'-0').value=Math.round(x*100);document.getElementById('warp-'+dragWarp+'-1').value=Math.round(y*100);saveProjection()});
 warpSvg.addEventListener('pointerup',()=>{dragWarp=-1});
 
 const FX_INFO={
-  none:'Bypass: nessuna trasformazione del clip.', mirror:'Specchio simmetrico: fonde ogni metà con la sua immagine riflessa, in modo uniforme su entrambi i lati; l’intensità controlla quanto si applica.',
-  kaleido:'Crea simmetrie radiali. I settori definiscono il numero di spicchi; l’intensità aggiunge zoom.',
-  posterize:'Riduce il numero di livelli colore per un look grafico. Meno livelli = palette più dura.',
-  invert:'Inverte i colori; l’intensità miscela progressivamente l’immagine originale e quella invertita.',
-  pixelate:'Riduce i dettagli in blocchi. Blocchi più grandi e intensità alta danno pixel più evidenti.',
-  edge:'Estrae i contorni con tre campioni GPU per pixel. Soglia e guadagno regolano il dettaglio; stile e colore definiscono il tratto.',
-  glitch:'Sposta bande e canali in modo discontinuo. La velocità regola il ritmo del disturbo.',
-  hue:'Ruota la tinta dei colori; la mappatura audio ne regola la forza.',
-  chroma:'Separa i canali rosso e blu per il classico bordo RGB.',
-  saturate:'Aumenta la distanza dei colori dalla luminanza, rendendo il clip più vivido.',
-  glow:'Alone luminoso sulle alte luci: sfuma le zone più brillanti e le somma al video, con intensità regolabile.',
-  vignette:'Scurisce gradualmente gli angoli per concentrare lo sguardo al centro. Effetto rafforzato.',
-  gradient:'Rimappa la luminanza dal nero al colore selezionato.'
+  none:'Bypass: no transformation applied.', mirror:'Symmetric mirror: blends each half with its reflection evenly; intensity controls the mix.',
+  kaleido:'Radial symmetry. Sectors sets the slice count; intensity adds zoom.',
+  posterize:'Reduces color levels for a graphic look. Fewer levels = harder palette.',
+  invert:'Inverts colors; intensity blends smoothly between original and inverted.',
+  pixelate:'Reduces detail into blocks. Larger blocks and higher intensity make pixels more pronounced.',
+  edge:'Edge detection using 3 GPU samples per pixel. Threshold and gain tune detail; style and color set the look.',
+  glitch:'Shifts bands and channels discontinuously. Speed sets the glitch rate.',
+  hue:'Rotates color hue; audio mapping modulates strength.',
+  chroma:'Splits red and blue channels for classic RGB aberration.',
+  saturate:'Boosts color saturation for a more vivid image.',
+  glow:'Highlight bloom: softens bright areas and adds them back with adjustable intensity.',
+  vignette:'Darkens corners gradually to focus attention on the center.',
+  gradient:'Remaps luminance from black to the selected color.'
 };
 const FX_PARAM_DEFS={
-  mirror:[{key:'axis',label:'Assi',type:'select',options:[['x','Orizzontale'],['xy','Orizzontale + verticale']]}],
-  kaleido:[{key:'sectors',label:'Settori',min:3,max:12,step:1,unit:'',help:'Più settori creano simmetrie più fini.'}],
-  posterize:[{key:'levels',label:'Livelli colore',min:2,max:16,step:1,unit:'',help:'2 = molto grafico; 16 = più vicino all’originale.'}],
-  pixelate:[{key:'blocks',label:'Blocchi orizzontali',min:8,max:100,step:1,unit:'',help:'Valore alto = pixel più piccoli; il beat può spingere verso pixel più grandi.'}],
+  mirror:[{key:'axis',label:'Axes',type:'select',options:[['x','Horizontal'],['xy','Horizontal + Vertical']]}],
+  kaleido:[{key:'sectors',label:'Sectors',min:3,max:12,step:1,unit:'',help:'More sectors create finer radial symmetry.'}],
+  posterize:[{key:'levels',label:'Color levels',min:2,max:16,step:1,unit:'',help:'2 = very graphic; 16 = closer to original.'}],
+  pixelate:[{key:'blocks',label:'Horizontal blocks',min:8,max:100,step:1,unit:'',help:'Higher value = smaller pixels; beats push toward larger blocks.'}],
   edge:[
-    {key:'threshold',label:'Soglia contorno',min:0,max:80,step:1,unit:'%',help:'Abbassala per trovare dettagli più deboli; alzala per lasciare solo linee forti.'},
-    {key:'gain',label:'Contrasto linea',min:1,max:20,step:1,unit:'×',help:'Amplifica la differenza tra un bordo e il fondo.'},
-    {key:'blend',label:'Miscela contorno',min:0,max:100,step:1,unit:'%',help:'Quanto il disegno dei bordi copre l’immagine.'},
-    {key:'style',label:'Stile',type:'select',options:[['classic','Bianco su video'],['tint','Colore su video'],['neon','Neon su nero']]},
-    {key:'color',label:'Colore linea',type:'color',help:'Usato negli stili Colore e Neon.'}
+    {key:'threshold',label:'Edge threshold',min:0,max:80,step:1,unit:'%',help:'Lower to detect fainter details; raise to keep only strong edges.'},
+    {key:'gain',label:'Line contrast',min:1,max:20,step:1,unit:'×',help:'Amplifies contrast between edges and background.'},
+    {key:'blend',label:'Edge blend',min:0,max:100,step:1,unit:'%',help:'How strongly edges blend over the video.'},
+    {key:'style',label:'Style',type:'select',options:[['classic','White on video'],['tint','Color on video'],['neon','Neon on black']]},
+    {key:'color',label:'Line color',type:'color',help:'Used in Color and Neon styles.'}
   ],
-  glitch:[{key:'speed',label:'Velocità',min:0.25,max:3,step:0.05,unit:'×',help:'Velocità di aggiornamento delle bande.'}],
-  chroma:[{key:'shift',label:'Separazione canali',min:0.1,max:2,step:0.05,unit:'×',help:'Distanza tra rosso e blu.'}]
+  glitch:[{key:'speed',label:'Speed',min:0.25,max:3,step:0.05,unit:'×',help:'Band update rate.'}],
+  chroma:[{key:'shift',label:'Channel split',min:0.1,max:2,step:0.05,unit:'×',help:'Distance between red and blue channels.'}]
 };
 let fxParamTimer=null;
 function saveFxParam(fx,key,value,now){
@@ -3899,13 +3899,13 @@ async function cmd(c){
   try{
     const r=await fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
     const out=await r.json().catch(()=>({}));
-    if(!r.ok||out.ok===false)throw new Error(out.error||('Richiesta non riuscita ('+r.status+')'));
-    if(c.action==='delete')showToast('File eliminato');
-    if(c.action==='delete_many')showToast('Eliminati '+(out.deleted||0)+' file');
-  }catch(e){showToast(((c.action==='delete'||c.action==='delete_many')?'Eliminazione non riuscita: ':'Azione non riuscita: ')+(e.message||'errore di rete'),true)}
+    if(!r.ok||out.ok===false)throw new Error(out.error||('Request failed ('+r.status+')'));
+    if(c.action==='delete')showToast('File deleted');
+    if(c.action==='delete_many')showToast('Deleted '+(out.deleted||0)+' files');
+  }catch(e){showToast(((c.action==='delete'||c.action==='delete_many')?'Delete failed: ':'Action failed: ')+(e.message||'network error'),true)}
   finally{refreshState()}
 }
-function setcfg(v){fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);refreshState()}).catch(e=>showToast('Impostazione non salvata: '+e.message,true))}
+function setcfg(v){fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);refreshState()}).catch(e=>showToast('Setting not saved: '+e.message,true))}
 function toggleOsd(){if(!S)return;setcfg({show_fps:!S.settings.show_fps})}
 function toggleRand(){if(!S)return;setcfg({random_start:!S.settings.random_start})}
 function toggleReact(){if(!S)return;setcfg({reactive:!S.settings.reactive})}
@@ -3989,8 +3989,8 @@ function updateSelUI(){
   const btnDel=document.getElementById('libdelmany');
   const btnAll=document.getElementById('libselall');
   const n=selectedPaths.size;
-  if(btnDel){btnDel.style.display=n>0?'inline-flex':'none';btnDel.textContent='Elimina ('+n+')';}
-  if(btnAll){const allOn=list.length>0&&n>=list.length;btnAll.textContent=allOn?'☑ Nessuno':'☐ Tutti';}
+  if(btnDel){btnDel.style.display=n>0?'inline-flex':'none';btnDel.textContent='Delete ('+n+')';}
+  if(btnAll){const allOn=list.length>0&&n>=list.length;btnAll.textContent=allOn?'☑ None':'☐ All';}
   document.querySelectorAll('#media li').forEach(li=>{
     const on=selectedPaths.has(li.dataset.path);
     li.classList.toggle('sel',on);
@@ -4008,7 +4008,7 @@ function deleteSelected(){
   const paths=[...selectedPaths];
   if(!paths.length)return;
   const names=paths.slice(0,5).map(p=>p.split('/').pop()).join(', ')+(paths.length>5?'…':'');
-  if(!confirm('Eliminare '+paths.length+' file?\n'+names))return;
+  if(!confirm('Delete '+paths.length+' files?\n'+names))return;
   const btn=document.getElementById('libdelmany');
   if(btn){btn.disabled=true;btn.textContent='…';}
   cmd({action:'delete_many',value:paths}).finally(()=>{
@@ -4017,20 +4017,20 @@ function deleteSelected(){
     updateSelUI();
   });
 }
-function toggleLibView(btn){const ul=document.getElementById('media');const v=ul.classList.toggle('listview');btn.textContent=v?'▦ Griglia':'☰ Lista';}
+function toggleLibView(btn){const ul=document.getElementById('media');const v=ul.classList.toggle('listview');btn.textContent=v?'▦ Grid':'☰ List';}
 function upload(){
   const f=document.getElementById('up'); if(!f.files.length)return;
   const fd=new FormData(); for(const x of f.files)fd.append('file',x);
   const res=document.getElementById('upres');
   const box=document.getElementById('tcbox'), txt=document.getElementById('tctext'), pct=document.getElementById('tcpct'), bar=document.getElementById('tcbar');
-  res.textContent='caricamento 0%...';
-  box.style.display='block'; txt.textContent='Caricamento file...'; pct.textContent='0%'; bar.style.width='0%';
+  res.textContent='uploading 0%...';
+  box.style.display='block'; txt.textContent='Uploading files...'; pct.textContent='0%'; bar.style.width='0%';
   const xhr=new XMLHttpRequest();
   xhr.open('POST','/api/upload');
   xhr.upload.onprogress=e=>{
     if(e.lengthComputable){
       const p=Math.round((e.loaded/e.total)*100);
-      res.textContent='caricamento '+p+'%...';
+      res.textContent='uploading '+p+'%...';
       pct.textContent=p+'%'; bar.style.width=p+'%';
     }
   };
@@ -4038,12 +4038,12 @@ function upload(){
     try{
       const r=JSON.parse(xhr.responseText||'{}');
       const n=r.saved?r.saved.length:0;
-      res.textContent=r.ok?('Caricati: '+n+' (preparazione in corso...)'):('errore: '+(r.error||'upload'));
+      res.textContent=r.ok?('Uploaded: '+n+' (preparing...)'):('error: '+(r.error||'upload'));
       f.value='';
       refreshState();
-    }catch(_){res.textContent='errore upload';}
+    }catch(_){res.textContent='upload error';}
   };
-  xhr.onerror=()=>{res.textContent='errore di rete';};
+  xhr.onerror=()=>{res.textContent='network error';};
   xhr.send(fd);
 }
 
@@ -4115,7 +4115,7 @@ function refreshState(){
   fetch('/api/state').then(r=>r.json()).then(s=>{
     S=s;
     if(!editFx) editFx=s.effect||'none';
-    document.getElementById('hmode').textContent=s.mode_effective+' · '+(s.settings.crossfade_mode==='mix'?'Crossfade':'Fluido')+(s.mode_effective==='timed'?' · '+s.settings.clip_seconds+'s/clip':'');
+    document.getElementById('hmode').textContent=s.mode_effective+' · '+(s.settings.crossfade_mode==='mix'?'Crossfade':'Smooth')+(s.mode_effective==='timed'?' · '+s.settings.clip_seconds+'s/clip':'');
     document.getElementById('bosd').classList.toggle('on',!!s.settings.show_fps);
     document.getElementById('bpause').classList.toggle('on',!!s.paused);
     document.getElementById('brand').classList.toggle('on',!!s.settings.random_start);
@@ -4136,12 +4136,12 @@ function refreshState(){
     const bcr=document.getElementById('bcamreact'); if(bcr)bcr.classList.toggle('on',!!(s.settings&&s.settings.camera_reactive));
     const ca=document.getElementById('camalpha'); if(ca&&document.activeElement!==ca){ca.value=Math.max(10,Math.round((s.settings.camera_alpha||0.5)*100));camalphaVal.textContent=ca.value+'%';}
     const bp=document.getElementById('bphone');
-    if(bp){bp.style.display=(ci==='phone')?'inline-block':'none';bp.classList.toggle('on',phoneOn);bp.textContent=phoneOn?'⏹ Ferma Telefono':'▶ Avvia Telefono';}
+    if(bp){bp.style.display=(ci==='phone')?'inline-block':'none';bp.classList.toggle('on',phoneOn);bp.textContent=phoneOn?'⏹ Stop Phone':'▶ Start Phone';}
     const cmsg=document.getElementById('cammsg');
     if(cmsg&&!cmsg.dataset.err){
-      if(cm==='off') cmsg.textContent='spenta';
-      else if(ci==='phone') cmsg.textContent=phoneOn?'telefono live':(s.phone_fresh?'telefono connesso':'avvia telefono');
-      else cmsg.textContent=s.usb_camera?'webcam attiva':'apertura webcam...';
+      if(cm==='off') cmsg.textContent='off';
+      else if(ci==='phone') cmsg.textContent=phoneOn?'phone live':(s.phone_fresh?'phone connected':'start phone');
+      else cmsg.textContent=s.usb_camera?'webcam active':'opening webcam...';
     }
     document.getElementById('timedrow').style.display=(s.mode_setting==='timed')?'flex':'none';
     const cs=document.getElementById('clip_seconds'); if(document.activeElement!==cs)cs.value=s.settings.clip_seconds||15;
@@ -4166,7 +4166,7 @@ function refreshState(){
     const db=document.getElementById('demo_bpm'); if(document.activeElement!==db)db.value=s.settings.demo_bpm||120;
     const ag=document.getElementById('audio_gain'); if(document.activeElement!==ag){const db=Math.max(-18,Math.min(24,gainToDb(s.settings.audio_gain??4)));ag.value=db;gainVal.textContent=fmtDb(db);}
     const gh=document.getElementById('gain-hint'); if(gh)gh.textContent=fmtDb(gainToDb(s.settings.audio_gain??4))+' ('+(Number(s.settings.audio_gain??4)).toFixed(1)+'×)';
-    const th=document.getElementById('trigger-hint'); if(th){const z=v=>v>0?v:'Off';th.textContent='clip '+z(s.settings.clip_beats||0)+' · ripeti '+z(s.settings.repeat_beats||0)+' · nuovo punto '+z(s.settings.seek_beats||0)+' · evento '+z(s.settings.effect_beats||0);}
+    const th=document.getElementById('trigger-hint'); if(th){const z=v=>v>0?v:'Off';th.textContent='clip '+z(s.settings.clip_beats||0)+' · repeat '+z(s.settings.repeat_beats||0)+' · seek '+z(s.settings.seek_beats||0)+' · fx '+z(s.settings.effect_beats||0);}
     const fxh=document.getElementById('fx-hint'); if(fxh)fxh.textContent=s.effect_mode+' · '+s.effect+' · pool '+(((s.settings||{}).enabled_effects||[]).length);
     updateGenHint();
     // Header status
@@ -4182,7 +4182,7 @@ function refreshState(){
       s.effects.forEach(e=>{
         const d=document.createElement('div'); d.className='fxtile'; d.dataset.fx=e;
         if(e!=='none'){
-          const cb=document.createElement('input'); cb.type='checkbox'; cb.title='Includi nel pool Beat/Auto';
+          const cb=document.createElement('input'); cb.type='checkbox'; cb.title='Include in Beat/Auto pool';
           cb.onclick=ev=>{ev.stopPropagation();toggleFxPool(e,cb.checked);};
           d.appendChild(cb);
         }
@@ -4210,10 +4210,10 @@ function refreshState(){
     if(tc.current||tc.queue>0||tc.error){
       tcbox.style.display='block';
       const p=Math.max(0,Math.min(100,tc.progress||0));
-      document.getElementById('tctext').textContent=tc.error?('Errore preparazione: '+tc.error):('Preparazione: '+(tc.current||'in coda')+(tc.queue>1?' (+'+(tc.queue-1)+' in coda)':''));
+      document.getElementById('tctext').textContent=tc.error?('Preparation error: '+tc.error):('Preparing: '+(tc.current||'queued')+(tc.queue>1?' (+'+(tc.queue-1)+' queued)':''));
       document.getElementById('tcpct').textContent=p+'%';
       document.getElementById('tcbar').style.width=p+'%';
-    }else if(!document.getElementById('upres').textContent.includes('caricamento')){
+    }else if(!document.getElementById('upres').textContent.includes('uploading')){
       tcbox.style.display='none';
     }
 
@@ -4235,13 +4235,13 @@ function refreshState(){
         const cb=document.createElement('input'); cb.type='checkbox'; cb.className='clipsel'; cb.checked=selectedPaths.has(m.path);
         cb.onclick=(ev)=>{ev.stopPropagation(); if(cb.checked)selectedPaths.add(m.path); else selectedPaths.delete(m.path); updateSelUI();};
         const img=document.createElement('img'); img.className='thumb'; img.loading='lazy'; img.src='/api/thumb?p='+encodeURIComponent(m.path); img.alt='';
-        img.onerror=()=>{img.onerror=null;img.removeAttribute('src');img.classList.add('thumb-missing');img.title='Anteprima non disponibile';};
+        img.onerror=()=>{img.onerror=null;img.removeAttribute('src');img.classList.add('thumb-missing');img.title='Preview unavailable';};
         img.onclick=()=>cmd({action:'play',value:m._origIdx});
         const sp=document.createElement('span'); sp.className='clipname'; sp.textContent=m.name;
         sp.onclick=()=>cmd({action:'play',value:m._origIdx});
         const meta=document.createElement('span'); meta.className='clipmeta'; meta.textContent=fmtBytes(m.size)+' · '+fmtDate(m.mtime);
         const del=document.createElement('button'); del.className='red'; del.textContent='✕';
-        del.onclick=(ev)=>{ev.stopPropagation(); if(confirm('Eliminare '+m.name+'?')){del.disabled=true;del.textContent='…';cmd({action:'delete',value:m.path}).finally(()=>{selectedPaths.delete(m.path);del.disabled=false;del.textContent='✕';updateSelUI();});}};
+        del.onclick=(ev)=>{ev.stopPropagation(); if(confirm('Delete '+m.name+'?')){del.disabled=true;del.textContent='…';cmd({action:'delete',value:m.path}).finally(()=>{selectedPaths.delete(m.path);del.disabled=false;del.textContent='✕';updateSelUI();});}};
         li.appendChild(cb); li.appendChild(img); li.appendChild(sp); li.appendChild(meta); li.appendChild(del); ul.appendChild(li);
       });
     }
@@ -4336,8 +4336,8 @@ function stopPhone(updateUi=true){
   fetch('/api/phoneframe/stop',{method:'POST'}).catch(()=>{});
   if(updateUi){
     const btn=document.getElementById('bphone'),msg=document.getElementById('cammsg');
-    if(btn){btn.classList.remove('on');btn.textContent='▶ Avvia Telefono';}
-    if(msg){delete msg.dataset.err;msg.textContent='telefono fermo';}
+    if(btn){btn.classList.remove('on');btn.textContent='▶ Start Phone';}
+    if(msg){delete msg.dataset.err;msg.textContent='phone stopped';}
   }
 }
 async function startPhone(){
@@ -4345,7 +4345,7 @@ async function startPhone(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     const httpsUrl='https://'+location.hostname+':8443/';
     msg.dataset.err='1';
-    msg.innerHTML='serve HTTPS: <a href="'+httpsUrl+'" style="color:var(--acc)">apri :8443</a>';
+    msg.innerHTML='HTTPS required: <a href="'+httpsUrl+'" style="color:var(--acc)">open :8443</a>';
     return;
   }
   try{
@@ -4353,15 +4353,15 @@ async function startPhone(){
     const v=document.getElementById('camvid');v.srcObject=phoneStream;await v.play();
     phoneOn=true;
     applyUiTimers();
-    if(btn){btn.classList.add('on');btn.textContent='⏹ Ferma Telefono';}
-    delete msg.dataset.err; msg.textContent='telefono live (~12 fps)';
+    if(btn){btn.classList.add('on');btn.textContent='⏹ Stop Phone';}
+    delete msg.dataset.err; msg.textContent='phone live (~12 fps)';
     const curMode=(S&&S.settings&&S.settings.camera_mode)||'off';
     if(curMode==='off') setcfg({camera_input:'phone',camera_mode:'overlay'});
     phoneSnap();
     phoneInt=setInterval(phoneSnap,75);
   }catch(e){
     msg.dataset.err='1';
-    msg.textContent='camera negata: '+e.message;
+    msg.textContent='camera denied: '+e.message;
   }
 }
 function togglePhone(){
@@ -4375,7 +4375,7 @@ const UI_REFRESH_MAP={
   '500':{audio:500,state:5000,lbl:'500 ms'},
   '1000':{audio:1000,state:8000,lbl:'1 s'},
   '2000':{audio:2000,state:15000,lbl:'2 s'},
-  '0':{audio:0,state:0,lbl:'pausa'}
+  '0':{audio:0,state:0,lbl:'paused'}
 };
 let uiAudioInt=null,uiStateInt=null;
 function getUiRefreshKey(){
