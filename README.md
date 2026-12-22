@@ -53,10 +53,12 @@ Built on **Python + GStreamer + EGL / OpenGL ES 2.0**, with branchless **GLSL ES
 - **VJ Server (13 effects + `none`):** `mirror`, `kaleido`, `posterize`, `invert`, `pixelate`, `edge` (classic/custom color), `glitch`, `hue`, `chroma`, `saturate`, `glow`, `vignette`, `gradient`.
 - **Shader Lab (`:8090`, 18 GLSL ES 1.00 effects):** `crt_vhs`, `datamosh`, `dither`, `droste`, `edge_neon`, `halftone`, `hexpixel`, `kaleido_tiles`, `lens`, `particles`, `plasma`, `polygonize`, `slit_scan`, `thermal`, `tunnel`, `voronoi_cells`, `waves`, `passthrough` — with live uniform sliders and BPM (`30`–`240`) / `pulse_amount` (`0.0`–`2.0`).
 
-### Media, Control & Networking
+### Built-in File Management, Media & Control
+- **Browser upload** (`POST /api/upload`) with progress feedback and automatic queueing for background transcoding into `~/vj/media/clips/`.
+- **Web UI clip management:** browse with lazy-loaded disk-cached `120×68` JPEG thumbnails (`GET /api/thumb`), live output preview (`GET /api/preview.jpg`), single **play / next / prev / shuffle / seek random**, **rescan**, and single or batch **delete** (`delete`, `delete_many`).
+- **Media sources:** local `~/vj/media`, **USB hotplug rescan** (`/media/*`, `/run/media/*`, `/mnt/*`), and optional read-only Telegram bot media (`~/telegrammediabot/bot_media`).
+- **Background FFmpeg transcoder** pinned to a configurable CPU core and `nice` level so uploads prepare without stalling live playback.
 - **Web UI** on HTTP **`:8080`** and optional HTTPS **`:8443`** (for phone camera access).
-- **Media sources:** `~/vj/media`, **USB hotplug rescan**, and optional read-only Telegram bot media (`~/telegrammediabot/bot_media`).
-- **Background FFmpeg transcoder** pinned to a configurable CPU core and `nice` level, plus disk-cached `120×68` JPEG thumbnails.
 - **Telegram command queue** support (`~/vj/vj_commands.jsonl`).
 - **Wi-Fi fallback captive portal** (`mx9_wifi_fallback.py`) that spins up an AP if the box boots offline.
 
