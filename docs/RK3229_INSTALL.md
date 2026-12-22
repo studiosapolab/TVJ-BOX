@@ -76,13 +76,89 @@ xzcat multitool.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
 
 ---
 
+## Recommended for TVJ-BOX: Boot Mainline Armbian from USB (Mali GPU / Lima)
+
+The legacy 4.4 kernel (used for raw NAND installs) only exposes `fbdev` — it does **not** include the mainline **Lima** (Mali-400/450) GPU driver or stateless **V4L2 `rkvdec`** video decoding.
+
+Because mainline Linux (kernel 6.18) currently has **no raw NAND driver** (`mmc2 init` fails), raw-NAND RK3229 boxes like the MX9 4K must boot mainline Armbian from **USB (or SD)** to get hardware-accelerated Mali GPU rendering and zero-copy H.264 decoding.
+
+### 1. Prepare Multitool on a USB drive (or microSD)
+If your box's stock bootloader ignores SD cards (common on MX9 4K), flash `multitool.img.xz` to a **USB flash drive** instead:
+- **Windows:** BalenaEtcher → flash `multitool.img.xz` directly (handles `.xz`).
+- **Linux/macOS:**
+  ```bash
+  xzcat multitool.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+  ```
+- Insert the drive, power on the box, and wait for the Multitool menu.
+- **Recommended:** Run **"Backup flash"** first to save the stock Android firmware.
+
+### 2. Install Jump Start bootloader (raw NAND boxes)
+In the Multitool menu, select **"Jump Start"** (option 6).
+- This installs a minimal mainline bootloader onto the internal TSOP-48 NAND so the box can boot mainline Armbian from **USB or SD**.
+- Shut down, unplug power, and remove the Multitool drive.
+
+> **Note:** After Jump Start, the internal NAND only holds the bootloader — the box will not boot without a mainline Armbian USB/SD drive attached.
+
+### 3. Flash Mainline Armbian to USB
+Flash `Armbian_rk322x_trixie_minimal.img.xz` (Debian Trixie 13, kernel 6.18) — or the XFCE image — directly to your target USB flash drive (≥ 8 GB recommended, skip Multitool):
+- **Windows:** BalenaEtcher → flash `.img.xz` directly.
+- **Linux/macOS:**
+  ```bash
+  xzcat Armbian_rk322x_trixie_minimal.img.xz | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
+  ```
+
+### 4. First boot & verify Mali GPU (Lima) + V4L2 decoder
+- Plug the Armbian USB drive into the box and power on. First boot resizes the root filesystem (wait 2–5 minutes).
+- Log in (HDMI or SSH) and create your root password and regular user.
+- Run `sudo rk322x-config` if needed (board: `rk3229` / `rk3228a`, LED: `R329Q` or `led-conf7` if HDMI stays blank).
+- Verify kernel drivers and device nodes:
+  ```bash
+  uname -r                                  # expect 6.x-current-rockchip
+  lsmod | grep -E 'lima|rockchip_vdec'      # Mali GPU + stateless V4L2 decoder
+  ls -l /dev/dri/renderD* /dev/video*       # expect renderD128 + video-dec nodes
+  ```
+
+### 5. Install Xorg, Desktop & GStreamer GL Stack
+For minimal/headless images, install Xorg, a lightweight window manager, and GStreamer with GLES2/EGL plugins:
+```bash
+sudo apt update
+sudo apt install -y xorg xinit dbus-x11 x11-utils fluxbox lightdm \
+  gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+  gstreamer1.0-plugins-bad gstreamer1.0-gl python3-gi
+```
+
+Configure Xorg to use Lima (`modesetting` + `glamor`) in `/etc/X11/xorg.conf.d/10-lima.conf` (and verify with `glxinfo | grep -i mali` inside an X session).
+
+### 6. Increase CMA & Force EGL/GLES2 (Zero-Copy DMA-BUF)
+- **Reserve 128 MiB CMA** (the default 16 MiB pool quickly exhausts during Mali + `rkvdec` DMA-BUF playback). Edit `/boot/armbianEnv.txt`:
+  ```text
+  extraargs=coherent_pool=2M consoleblank=0 cma=128M
+  ```
+  Reboot and verify with `grep Cma /proc/meminfo`.
+- **Use EGL/GLES2 under X11:** GStreamer defaults to GLX on X11, which cannot import DMA-BUFs. TVJ-BOX sets these automatically, or export them manually when testing:
+  ```bash
+  export GST_GL_PLATFORM=egl GST_GL_API=gles2 GST_GL_WINDOW=x11
+  export DISPLAY=:0
+  ```
+- **Test hardware decode → Mali GL path:**
+  ```bash
+  gst-launch-1.0 filesrc location=test.mp4 ! qtdemux name=d d.video_0 ! queue \
+    ! h264parse ! "video/x-h264,stream-format=byte-stream,alignment=au" \
+    ! v4l2slh264dec ! glupload ! glcolorconvert ! glimagesink
+  ```
+
+> **Note:** On RK3229, setting the Mali-400 GPU and Cortex-A7 CPU governors to `performance` (500 MHz GPU / 1.2 GHz CPU) prevents clock-throttling stutter during live shader rendering.
+
+---
+
 ## Alternative: Boot mainline Armbian from SD only (keeps NAND untouched)
 
-If you want a modern kernel/userspace and don't mind booting from SD:
+If your box's stock bootloader allows direct SD boot (or you already installed Jump Start) and you prefer microSD over USB:
 
 1. Flash `Armbian_rk322x_trixie_minimal.img.xz` (or XFCE) directly to SD with BalenaEtcher / `dd` (skip Multitool).
 2. Boot → works immediately. NAND is ignored; internal storage not used.
-3. To use NAND as data partition later: not supported on mainline.
+3. Follow steps 4–6 above to verify Lima, install GStreamer GL, and increase CMA to 128 MiB.
+4. To use NAND as data partition later: not supported on mainline.
 
 ---
 
