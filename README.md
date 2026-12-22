@@ -6,6 +6,19 @@ Built on **Python + GStreamer + EGL / OpenGL ES 2.0**, with branchless **GLSL ES
 
 ---
 
+## Screenshots
+
+### VJ Web Control UI (`:8080`)
+![TVJ-BOX Web UI](docs/images/vj-ui.png)
+
+### Live 4-Corner Projection Mapping / Warp
+![4-Corner Projection Warp](proj_warp.png)
+
+### Shader Lab *(WIP)* (`:8090`)
+![Shader Lab UI](docs/images/shader-lab-ui.png)
+
+---
+
 ## Hardware Compatibility
 
 | Hardware / Platform | Status | Notes |
