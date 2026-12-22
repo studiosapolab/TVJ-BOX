@@ -67,8 +67,9 @@ Optional environment variables:
 
 ## Audio-Reactive System
 
-`vj_server.py` includes live **ALSA audio capture** (USB mic / webcam mic / line-in) with real-time **BPM & beat detection**, falling back automatically to **timed random mode** when no reliable beat is detected.
+`vj_server.py` includes live **ALSA audio capture** (using a **webcam mic**, USB mic, or line-in as sound input) with real-time **BPM & beat detection**, falling back automatically to **timed random mode** when no reliable beat is detected.
 
+- **Live webcam input:** Supports a connected webcam as a live video feed for real-time effects (including audio-driven `camera_reactive` opacity)
 - **Playback modes:** `beat` (clip/effect switching on bar counts), `timed`, and `full`
 - **Modulation sources:** `beat_pulse`, `bass`, `mid`, `high`, and `energy`
 - **Extra reactive controls:** configurable `reactive_amount` (`0..1`), beat zoom `punch`, `camera_reactive` opacity, and configurable beat/bar intervals (`0`–`1024`)
