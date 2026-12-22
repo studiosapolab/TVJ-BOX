@@ -14,9 +14,6 @@ Built on **Python + GStreamer + EGL / OpenGL ES 2.0**, with branchless **GLSL ES
 ### Live 4-Corner Projection Mapping / Warp
 ![4-Corner Projection Warp](proj_warp.png)
 
-### Shader Lab *(WIP)* (`:8090`)
-![Shader Lab UI](docs/images/shader-lab-ui.png)
-
 ---
 
 ## Hardware Compatibility
@@ -66,7 +63,6 @@ Built on **Python + GStreamer + EGL / OpenGL ES 2.0**, with branchless **GLSL ES
 
 ### Real-Time Effects
 - **VJ Server (13 effects + `none`):** `mirror`, `kaleido`, `posterize`, `invert`, `pixelate`, `edge` (classic/custom color), `glitch`, `hue`, `chroma`, `saturate`, `glow`, `vignette`, `gradient`.
-- **Shader Lab *(WIP)* (`:8090`, 18 GLSL ES 1.00 effects):** standalone prototype (`crt_vhs`, `datamosh`, `dither`, `droste`, `edge_neon`, `halftone`, `hexpixel`, `kaleido_tiles`, `lens`, `particles`, `plasma`, `polygonize`, `slit_scan`, `thermal`, `tunnel`, `voronoi_cells`, `waves`, `passthrough`) with live uniform sliders and BPM (`30`–`240`) / `pulse_amount` (`0.0`–`2.0`).
 
 ### Built-in File Management, Media & Control
 - **Browser upload** (`POST /api/upload`) with progress feedback and automatic queueing for background transcoding into `~/vj/media/clips/`.
@@ -85,7 +81,7 @@ Built on **Python + GStreamer + EGL / OpenGL ES 2.0**, with branchless **GLSL ES
 |------|-------------|
 | `vj_server.py` | Main web-controlled VJ server, ALSA beat engine, camera pipeline, transcoder, and API |
 | `vj_gst_renderer.py` | GStreamer 2-deck GPU renderer, projection warp, uber-shader, and auto decoder selection |
-| `shader-lab/` | *(WIP)* Standalone live Shader Lab web UI (`:8090`) and 18 GLSL ES 1.00 effects |
+| `shader-lab/` | *(Side project · WIP)* Standalone GLSL ES 1.00 shader testbed (`:8090`, 18 shaders) |
 | `glsl/` | Core fragment shaders (`chroma`, `kaleido`, `mirror`, `posterize`) |
 | `mx9_wifi_fallback.py` | Captive-portal Wi-Fi fallback hotspot |
 | `gl_effects_test.sh` | CLI benchmark/test script for hardware-decoded video + GL effects |
@@ -93,18 +89,8 @@ Built on **Python + GStreamer + EGL / OpenGL ES 2.0**, with branchless **GLSL ES
 
 ---
 
-## Quick Start
+## Quick Start (VJ Server)
 
-### 1. Shader Lab (standalone shader preview, port `8090`)
-```bash
-cd shader-lab
-DISPLAY=:0 ./run.sh
-```
-Open `http://<box-ip>:8090` from any phone, tablet, or laptop on the same network.
-
-Optional environment variables: `DISPLAY` (`:0`), `XAUTHORITY` (`$HOME/.Xauthority`), `XDG_RUNTIME_DIR` (`/tmp/runtime-$(id -un)`), `SHADER_LAB_PORT` (`8090`).
-
-### 2. Full VJ Server
 ```bash
 python3 vj_server.py
 ```
@@ -120,6 +106,20 @@ Optional environment variables:
 - EGL / OpenGL ES 2.0 driver (e.g., Mesa **Lima** for Mali-400/450, **Panfrost** for newer Mali, etc.)
 - X11 display running on `:0`
 - Optional: `ffmpeg` (for background transcoding & thumbnails), ALSA capture device (webcam/USB mic or line-in), USB/phone webcam
+
+---
+
+## Side Project: Shader Lab *(WIP)*
+
+`shader-lab/` is an optional standalone GLSL ES 1.00 testbed (port `:8090`) with 18 experimental shaders, live uniform sliders, and BPM/pulse preview (`30`–`240` BPM).
+
+![Shader Lab UI](docs/images/shader-lab-ui.png)
+
+```bash
+cd shader-lab
+DISPLAY=:0 ./run.sh
+```
+Open `http://<box-ip>:8090`. Optional env vars: `DISPLAY` (`:0`), `XAUTHORITY` (`$HOME/.Xauthority`), `XDG_RUNTIME_DIR` (`/tmp/runtime-$(id -un)`), `SHADER_LAB_PORT` (`8090`).
 
 ---
 
