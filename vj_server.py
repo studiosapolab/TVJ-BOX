@@ -1317,9 +1317,9 @@ def _render_wifi_page():
         fb_state = (exc.output or b"").decode("utf-8", "ignore").strip() or "inactive"
     except Exception:
         pass
-    return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MX9 VJ — Configurazione Wi-Fi</title>
+<title>TVJ-BOX — Wi-Fi Configuration</title>
 <style>
 *{{box-sizing:border-box}}
 body{{background:#0b0c10;color:#eef1f6;font:14px/1.45 system-ui,sans-serif;margin:0;padding:18px;display:flex;justify-content:center}}
@@ -1333,16 +1333,16 @@ a.btn{{display:block;text-align:center;text-decoration:none;border-radius:8px;pa
 .sec{{background:#1f2431;color:#eef1f6;border:1px solid #303748;font-weight:600}}
 code{{background:#0e1015;border:1px solid #262a36;padding:1px 5px;border-radius:5px;color:#cbd5e1;font-size:12px}}
 </style></head><body><div class="card">
-<h1>Configurazione Wi-Fi &amp; Hotspot</h1>
+<h1>Wi-Fi &amp; Hotspot Configuration</h1>
 <div class="kv">
-  <div>Rete attiva (wlan0): <b>{html.escape(ssid)}</b></div>
-  <div>Indirizzo IP: <b>{html.escape(ip_txt)}</b></div>
-  <div>Servizio hotspot fallback: <b>{html.escape(fb_state)}</b></div>
+  <div>Active network (wlan0): <b>{html.escape(ssid)}</b></div>
+  <div>IP address: <b>{html.escape(ip_txt)}</b></div>
+  <div>Fallback hotspot service: <b>{html.escape(fb_state)}</b></div>
 </div>
-<p>Il portale di cambio Wi-Fi su <code>http://10.42.0.1/</code> si attiva automaticamente quando la box non trova reti salvate con internet e crea l'hotspot <b>MX9-VJ-Setup</b> (password <code>mx9vjsetup</code>).</p>
-<p>Se nessun dispositivo è connesso all'hotspot e nessuno conferma «Rimani sull'hotspot», la box riprova automaticamente le reti salvate ogni 3 minuti.</p>
-<a class="btn main" href="http://10.42.0.1/">Apri Portale Hotspot (http://10.42.0.1/)</a>
-<a class="btn sec" href="/">← Torna al VJ</a>
+<p>The Wi-Fi setup portal at <code>http://10.42.0.1/</code> activates automatically when no saved network with internet access is found, creating the <b>MX9-VJ-Setup</b> hotspot (password <code>mx9vjsetup</code>).</p>
+<p>If no device connects to the hotspot and nobody selects «Stay on hotspot», the box automatically retries saved networks every 3 minutes.</p>
+<a class="btn main" href="http://10.42.0.1/">Open Hotspot Portal (http://10.42.0.1/)</a>
+<a class="btn sec" href="/">← Back to VJ</a>
 </div></body></html>"""
 
 
@@ -2382,7 +2382,7 @@ class VJ(object):
         elif self.beat.bpm <= 0 or self.beat.confidence < 0.35:
             reasoning = "bpm non affidabile (conf %.2f)" % self.beat.confidence
         elif time.time() - self.beat.last_beat_t > 8.0 and self.beat.last_beat_t > 0:
-            reasoning = "nessun beat da >8s"
+            reasoning = "no beat for >8s"
         self.fallback_reason = reasoning
         return "timed" if reasoning else "beat"
 
@@ -2891,7 +2891,7 @@ class VJ(object):
             x0 = int(tw * (i / 4.0))
             x1 = int(tw * ((i + 1) / 4.0))
             img[:, x0:x1] = c
-        cv2.putText(img, "VJ SERVER - nessun media / camera non disponibile",
+        cv2.putText(img, "TVJ-BOX - no media / camera unavailable",
                     (20, th // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
         cv2.putText(img, time.strftime("%H:%M:%S"),
                     (20, th // 2 + 34), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
@@ -3085,7 +3085,7 @@ class VJ(object):
             self.next_clip(1)
 
         if self.cur_item is None:
-            log("gst: nessun video riproducibile al momento, in attesa di media...")
+            log("gst: no playable video yet, waiting for media...")
 
         log("renderer=gstreamer (Mali-400 EGL zero-copy + glvideomixer crossfade) mode=%s" % self.settings.get("mode"))
         self._loop_beat_mono = time.monotonic()

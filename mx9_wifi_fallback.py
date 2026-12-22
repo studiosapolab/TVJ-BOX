@@ -350,8 +350,8 @@ class HotspotManager:
         self.hostapd = None
         run(["ip", "addr", "flush", "dev", IFACE], timeout=5)
 
-    def _page_shell(self, inner_html, title="MX9 VJ — Hotspot & Wi-Fi"):
-        return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
+    def _page_shell(self, inner_html, title="TVJ-BOX — Hotspot & Wi-Fi"):
+        return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
 <style>
@@ -390,50 +390,50 @@ code{{background:#0e1015;border:1px solid #262a36;padding:1px 5px;border-radius:
         msg_cls = "msg err" if is_error else "msg"
         msg_html = f'<div class="{msg_cls}">{html.escape(msg)}</div>' if msg else ""
         status_badge = (
-            '<div class="badge">Hotspot confermato — connessione mantenuta</div>'
+            '<div class="badge">Hotspot confirmed — connection kept</div>'
             if released
-            else f'<div class="badge">Hotspot attivo: {html.escape(AP_SSID)}</div>'
+            else f'<div class="badge">Hotspot active: {html.escape(AP_SSID)}</div>'
         )
         inner = f"""
 <div class="card primary">
   {status_badge}
-  <h1>MX9 VJ — Configurazione rete</h1>
-  <p>Nessuna rete Wi-Fi salvata con internet trovata. Scegli se usare la box subito con l'hotspot oppure collegarla a una rete Wi-Fi.</p>
+  <h1>TVJ-BOX — Network Setup</h1>
+  <p>No saved Wi-Fi network with internet access was found. Choose to run offline on the hotspot or connect to a Wi-Fi network.</p>
   {msg_html}
   <form method="POST" action="/stay">
-    <button class="btn-main" type="submit">Rimani sull'hotspot e apri MX9 VJ</button>
+    <button class="btn-main" type="submit">Stay on hotspot and open TVJ-BOX</button>
   </form>
-  <a class="btn btn-sec" href="{VJ_HTTP_URL}">Apri direttamente Interfaccia VJ (:8080)</a>
+  <a class="btn btn-sec" href="{VJ_HTTP_URL}">Open VJ Web UI directly (:8080)</a>
   <form method="POST" action="/retry">
-    <button class="btn-sec" type="submit">Riprova reti salvate ora</button>
+    <button class="btn-sec" type="submit">Retry saved networks now</button>
   </form>
   <div class="hint">
-    Modalità offline: nessuna connessione internet necessaria. Dopo la conferma il telefono resterà connesso a <code>{html.escape(AP_SSID)}</code>. Se nessun dispositivo è connesso, la box ritenta automaticamente le reti salvate ogni {AUTO_RETRY_SECONDS // 60} min.
+    Offline mode: no internet connection needed. Once confirmed, your phone stays connected to <code>{html.escape(AP_SSID)}</code>. If no device is connected, saved networks are retried automatically every {AUTO_RETRY_SECONDS // 60} min.
   </div>
 </div>
 
 <div class="card">
   <div class="row">
-    <h2>Connetti a un'altra rete Wi-Fi</h2>
+    <h2>Connect to another Wi-Fi network</h2>
     <form method="POST" action="/rescan" style="margin:0">
-      <button class="btn-sec btn-sm" type="submit">Aggiorna</button>
+      <button class="btn-sec btn-sm" type="submit">Refresh</button>
     </form>
   </div>
-  <p>La rete verrà salvata come preferita. L'hotspot si chiuderà per collegarsi.</p>
+  <p>The network will be saved as preferred. The hotspot will close to connect.</p>
   <form method="POST" action="/connect">
-    <label>Reti rilevate ({len(ssids)})</label>
+    <label>Detected networks ({len(ssids)})</label>
     <select onchange="if(this.value)document.getElementById('ssid').value=this.value">
-      <option value="">-- seleziona una rete --</option>
+      <option value="">-- select a network --</option>
       {opts}
     </select>
-    <label>Nome rete (SSID)</label>
-    <input id="ssid" name="ssid" required placeholder="Nome Wi-Fi">
-    <label>Password Wi-Fi</label>
+    <label>Network name (SSID)</label>
+    <input id="ssid" name="ssid" required placeholder="Wi-Fi name">
+    <label>Wi-Fi Password</label>
     <div class="pwrow">
-      <input id="pw" name="password" type="password" placeholder="Lascia vuoto se aperta">
-      <button type="button" class="btn-sec btn-sm" onclick="var i=document.getElementById('pw');i.type=i.type==='password'?'text':'password'">Mostra</button>
+      <input id="pw" name="password" type="password" placeholder="Leave empty if open">
+      <button type="button" class="btn-sec btn-sm" onclick="var i=document.getElementById('pw');i.type=i.type==='password'?'text':'password'">Show</button>
     </div>
-    <button class="btn-wifi" type="submit">Salva e Connetti al Wi-Fi</button>
+    <button class="btn-wifi" type="submit">Save &amp; Connect to Wi-Fi</button>
   </form>
 </div>
 """
@@ -442,50 +442,50 @@ code{{background:#0e1015;border:1px solid #262a36;padding:1px 5px;border-radius:
     def render_stay_page(self):
         inner = f"""
 <div class="card primary">
-  <div class="badge">Hotspot confermato</div>
-  <h1>Pronto per MX9 VJ offline</h1>
-  <p>Il controllo rete del dispositivo è stato sbloccato: ora resterà connesso a <code>{html.escape(AP_SSID)}</code> senza richiedere di nuovo l'accesso.</p>
-  <a class="btn btn-main" href="{VJ_HTTP_URL}">Apri Interfaccia VJ</a>
+  <div class="badge">Hotspot confirmed</div>
+  <h1>Ready for TVJ-BOX offline</h1>
+  <p>Your device's network check is now satisfied: it will stay connected to <code>{html.escape(AP_SSID)}</code> without prompting again.</p>
+  <a class="btn btn-main" href="{VJ_HTTP_URL}">Open VJ Web UI</a>
   <div class="urlbox">{html.escape(VJ_HTTP_URL)}</div>
-  <a class="btn btn-sec" href="{VJ_HTTPS_URL}">Apri HTTPS (:8443 per camera telefono)</a>
-  <a class="btn btn-sec" href="/">← Torna alla scelta Wi-Fi</a>
+  <a class="btn btn-sec" href="{VJ_HTTPS_URL}">Open HTTPS (:8443 for phone camera)</a>
+  <a class="btn btn-sec" href="/">← Back to Wi-Fi options</a>
   <div class="hint">
-    Se ti trovi nel popup automatico del telefono e il pulsante non apre la porta <code>8080</code>, premi <b>Fine / Usa questa rete</b> e apri <code>{html.escape(VJ_HTTP_URL)}</code> nel browser (Chrome/Safari). Per cambiare Wi-Fi in seguito visita <code>{html.escape(PORTAL_URL)}</code>.
+    If you are inside your phone's captive-portal popup and the button does not open port <code>8080</code>, tap <b>Done / Use this network</b> and open <code>{html.escape(VJ_HTTP_URL)}</code> in your browser. To change Wi-Fi later, visit <code>{html.escape(PORTAL_URL)}</code>.
   </div>
 </div>
 """
-        return self._page_shell(inner, title="MX9 VJ — Hotspot confermato")
+        return self._page_shell(inner, title="TVJ-BOX — Hotspot confirmed")
 
     def render_retry_page(self):
         inner = f"""
 <div class="card primary">
-  <div class="badge">Tentativo di riconnessione</div>
-  <h1>Riprovo le reti salvate</h1>
-  <p>Sto chiudendo temporaneamente l'hotspot <code>{html.escape(AP_SSID)}</code> per verificare se una rete Wi-Fi salvata è tornata disponibile.</p>
-  <p>Se la box si connette, collega anche il telefono/PC alla stessa rete e apri:</p>
+  <div class="badge">Reconnecting</div>
+  <h1>Retrying saved networks</h1>
+  <p>Temporarily closing the <code>{html.escape(AP_SSID)}</code> hotspot to check if a saved Wi-Fi network is available again.</p>
+  <p>If the box connects, join the same network on your phone/PC and open:</p>
   <div class="urlbox">http://rk322x-box.local:8080/</div>
   <div class="hint">
-    Se nessuna rete salvata risponde entro {AUTO_RETRY_WAIT} secondi, l'hotspot <code>{html.escape(AP_SSID)}</code> si riaccenderà automaticamente.
+    If no saved network responds within {AUTO_RETRY_WAIT} seconds, the <code>{html.escape(AP_SSID)}</code> hotspot will restart automatically.
   </div>
 </div>
 """
-        return self._page_shell(inner, title="MX9 VJ — Riconnessione Wi-Fi")
+        return self._page_shell(inner, title="TVJ-BOX — Wi-Fi Reconnect")
 
     def render_connecting_page(self, ssid):
         es = html.escape(ssid)
         inner = f"""
 <div class="card primary">
-  <div class="badge">Connessione in corso</div>
-  <h1>Rete «{es}» salvata</h1>
-  <p>Sto chiudendo l'hotspot <code>{html.escape(AP_SSID)}</code> per collegare la box a <b>{es}</b>.</p>
-  <p>Collega anche il telefono/PC a <b>{es}</b> e apri:</p>
+  <div class="badge">Connecting</div>
+  <h1>Network «{es}» saved</h1>
+  <p>Closing the <code>{html.escape(AP_SSID)}</code> hotspot to connect to <b>{es}</b>.</p>
+  <p>Connect your phone/PC to <b>{es}</b> and open:</p>
   <div class="urlbox">http://rk322x-box.local:8080/</div>
   <div class="hint">
-    Nota: l'indirizzo IP della box potrebbe cambiare via DHCP sulla nuova rete. Se non si connette (es. password errata), al prossimo riavvio tornerà l'hotspot <code>{html.escape(AP_SSID)}</code>.
+    Note: the box's IP address may change via DHCP on the new network. If it cannot connect (e.g. wrong password), the <code>{html.escape(AP_SSID)}</code> hotspot will reappear on the next boot.
   </div>
 </div>
 """
-        return self._page_shell(inner, title="MX9 VJ — Connessione Wi-Fi")
+        return self._page_shell(inner, title="TVJ-BOX — Connecting Wi-Fi")
 
 
 def run_portal(mgr):
