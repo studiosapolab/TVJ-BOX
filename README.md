@@ -42,7 +42,9 @@ Built on **Python + GStreamer + EGL / OpenGL ES 2.0**, with branchless **GLSL ES
 - **Random clip start**, `contain`/`cover` fit, optional HDMI FPS overlay, and support for video + image formats (`.mp4`, `.mov`, `.mkv`, `.avi`, `.webm`, `.gif`, `.jpg`, `.png`, `.webp`, etc.).
 
 ### Audio-Reactive System
-- **Live ALSA audio capture** using a **webcam mic**, USB mic, or line-in (`audio_source`: `auto | hw:C,D | demo | off`), with gain (`audio_gain`) and onset sensitivity (`beat_threshold`).
+> **Hardware note:** Most TV boxes and SBCs don't have a built-in microphone, so audio-reactivity requires an external **USB mic**, **line-in**, or — **recommended** — a **USB webcam with an integrated mic** (which doubles as both your audio input and live video effect source).
+
+- **Live ALSA audio capture** (`audio_source`: `auto | hw:C,D | demo | off`), with gain (`audio_gain`) and onset sensitivity (`beat_threshold`).
 - **Real-time BPM & beat detection**, automatically falling back to **timed random mode** when no reliable beat is found (or run with the built-in `demo_bpm` clock).
 - **Playback & beat sequencer modes:** `beat`, `timed`, and `full` with configurable intervals (`0`–`1024`) for `clip_beats`, `effect_beats`, `effect_duration_beats`, `seek_beats` (random cue jump), `repeat_beats` (loop back to cue point), and `effect_beat_action` (`random | toggle | cycle`).
 - **Extras:** `reactive_amount` (`0..1`), beat zoom `punch`, and optional `strobe`.
