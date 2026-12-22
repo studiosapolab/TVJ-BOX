@@ -65,6 +65,27 @@ Optional environment variables:
 
 ---
 
+## Audio-Reactive System
+
+`vj_server.py` includes live **ALSA audio capture** (USB mic / webcam mic / line-in) with real-time **BPM & beat detection**, falling back automatically to **timed random mode** when no reliable beat is detected.
+
+- **Playback modes:** `beat` (clip/effect switching on bar counts), `timed`, and `full`
+- **Modulation sources:** `beat_pulse`, `bass`, `mid`, `high`, and `energy`
+- **Extra reactive controls:** configurable `reactive_amount` (`0..1`), beat zoom `punch`, `camera_reactive` opacity, and configurable beat/bar intervals (`0`–`1024`)
+- **Default per-effect audio mapping (`DEFAULT_EFFECT_AUDIO_MAP`):**
+
+| Audio Source | Effects Mapped |
+|--------------|----------------|
+| `beat_pulse` | `mirror`, `invert` |
+| `bass` | `kaleido`, `pixelate`, `glitch` |
+| `mid` | `posterize`, `hue` |
+| `high` | `edge`, `chroma` |
+| `energy` | `saturate`, `glow`, `vignette`, `gradient` |
+
+`shader-lab` also supports manual/live **BPM (`30`–`240`)** and **`pulse_amount` (`0.0`–`2.0`)** modulation for standalone shader testing.
+
+---
+
 ## Docs
 - [docs/RK3229_INSTALL.md](docs/RK3229_INSTALL.md) — Reference installation & flashing guide for RK3229 / MX9 4K boxes
 - [PROJECT_STATUS_AND_DIRECTION.md](PROJECT_STATUS_AND_DIRECTION.md) — Architecture notes (zero-copy `DMA_DRM` vs Pygame) and roadmap
