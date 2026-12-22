@@ -22,8 +22,8 @@ os.environ.setdefault("GST_GL_PLATFORM", "egl")
 os.environ.setdefault("GST_GL_API", "gles2")
 os.environ.setdefault("GST_GL_WINDOW", "x11")
 os.environ.setdefault("DISPLAY", ":0")
-os.environ.setdefault("XAUTHORITY", "/home/nicola/.Xauthority")
-_xdg_runtime = os.environ.setdefault("XDG_RUNTIME_DIR", "/tmp/runtime-nicola")
+os.environ.setdefault("XAUTHORITY", os.path.expanduser("~/.Xauthority"))
+_xdg_runtime = os.environ.setdefault("XDG_RUNTIME_DIR", f"/tmp/runtime-{os.environ.get('USER', 'tvj')}")
 try:
     os.makedirs(_xdg_runtime, mode=0o700, exist_ok=True)
 except OSError:
@@ -79,7 +79,10 @@ EFFECT_SHADERS = {
     "gradient":  "passthrough.frag",
 }
 
-GLSL_DIR = "/home/nicola/vj/glsl"
+GLSL_DIR = os.environ.get(
+    "TVJ_GLSL_DIR",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "glsl"),
+)
 
 UBER_EFFECT_KEYS = (
     "mirror", "kaleido", "pixelate", "glitch",
