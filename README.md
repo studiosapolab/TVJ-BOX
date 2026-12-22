@@ -12,24 +12,67 @@ Built on **Python + GStreamer + EGL / OpenGL ES 2.0**, with branchless **GLSL ES
 |---------------------|--------|-------|
 | **Rockchip RK3229 + Mali-400 (Lima)** *(MX9 4K reference box)* | ✅ **Tested** | Armbian mainline (kernel 6.18), `v4l2slh264dec` (`rkvdec`) + EGL/GLES2 zero-copy |
 | **Other Rockchip** (RK3228, RK3318, RK3328, RK3399, RK3566, RK3588) | 🟡 **Expected to work / Untested** | Same GStreamer + V4L2/Lima/Panfrost stack |
-| **Allwinner / Amlogic TV Boxes & SBCs** | 🟡 **Expected to work / Untested** | Works anywhere GStreamer + EGL/GLES2/X11 runs; decoder pipeline may need tuning (`v4l2h264dec` / `avdec_h264`) |
+| **Allwinner / Amlogic TV Boxes & SBCs** | 🟡 **Expected to work / Untested** | Works anywhere GStreamer + EGL/GLES2/X11 runs; auto-selects H.264 decoder |
 | **Raspberry Pi / x86 Linux** | 🟡 **Expected to work / Untested** | GLSL ES 1.00 shaders run on virtually any OpenGL ES 2.0+ GPU |
 
 > Contributions and test reports from other boards are very welcome!
 
 ---
 
-## What's Included
+## Features
 
-| Component | Description |
-|-----------|-------------|
-| `vj_server.py` | Lightweight web-controlled VJ server (projection warp/homography, decks, live settings, effects) |
-| `vj_gst_renderer.py` | GStreamer 2-deck GPU renderer using `glvideomixer` + dynamic GLSL ES 1.00 uber-shader (`glshader`) + `glimagesink` |
-| `shader-lab/` | Standalone live **Shader Lab** web UI (`:8090`) with **18 GLSL ES 1.00 effects** (`crt_vhs`, `datamosh`, `dither`, `droste`, `edge_neon`, `halftone`, `hexpixel`, `kaleido_tiles`, `lens`, `particles`, `plasma`, `polygonize`, `slit_scan`, `thermal`, `tunnel`, `voronoi_cells`, `waves`, `passthrough`) |
+### Rendering & Video Engine
+- **GStreamer GPU pipeline** (`vj_gst_renderer.py`): `glvideomixer` + dynamic branchless **GLSL ES 1.00** uber-shader (`glshader`) + `glimagesink`.
+- **Automatic H.264 decoder fallback:** `v4l2slh264dec` → `v4l2h264dec` → `avdec_h264` (override with `TVJ_H264_DECODER`).
+- **Dual deck modes:** `smooth` (single-deck max fluidity) and `mix` (2-deck GPU crossfade with configurable duration).
+- **4-corner projection mapping / homography warp** with interactive calibration mode (`projection_points`, `projection_calibration`).
+- **Random clip start**, `contain`/`cover` fit, optional HDMI FPS overlay, and support for video + image formats (`.mp4`, `.mov`, `.mkv`, `.avi`, `.webm`, `.gif`, `.jpg`, `.png`, `.webp`, etc.).
+
+### Audio-Reactive System
+- **Live ALSA audio capture** using a **webcam mic**, USB mic, or line-in (`audio_source`: `auto | hw:C,D | demo | off`), with gain (`audio_gain`) and onset sensitivity (`beat_threshold`).
+- **Real-time BPM & beat detection**, automatically falling back to **timed random mode** when no reliable beat is found (or run with the built-in `demo_bpm` clock).
+- **Playback & beat sequencer modes:** `beat`, `timed`, and `full` with configurable intervals (`0`–`1024`) for `clip_beats`, `effect_beats`, `effect_duration_beats`, `seek_beats` (random cue jump), `repeat_beats` (loop back to cue point), and `effect_beat_action` (`random | toggle | cycle`).
+- **Extras:** `reactive_amount` (`0..1`), beat zoom `punch`, and optional `strobe`.
+- **Default per-effect audio mapping (`DEFAULT_EFFECT_AUDIO_MAP`):**
+
+| Audio Source | Effects Mapped |
+|--------------|----------------|
+| `beat_pulse` | `mirror`, `invert` |
+| `bass` | `kaleido`, `pixelate`, `glitch` |
+| `mid` | `posterize`, `hue` |
+| `high` | `edge`, `chroma` |
+| `energy` | `saturate`, `glow`, `vignette`, `gradient` |
+
+### Live Camera Input (USB Webcam & Phone Camera)
+- **USB webcam** or **phone camera feed** over HTTPS (`:8443`, self-signed cert — no app required).
+- **Display modes:** `off`, `overlay`, `pip`, `full`.
+- **Blend modes:** `alpha`, `luma`, `thresh`, `xor`, `invert`, `diff` with live threshold and opacity (`camera_alpha`).
+- **Audio-driven opacity** (`camera_reactive`) and live image controls: brightness, saturation, contrast, sharpness (V4L2 driver or software fallback).
+
+### Real-Time Effects
+- **VJ Server (13 effects + `none`):** `mirror`, `kaleido`, `posterize`, `invert`, `pixelate`, `edge` (classic/custom color), `glitch`, `hue`, `chroma`, `saturate`, `glow`, `vignette`, `gradient`.
+- **Shader Lab (`:8090`, 18 GLSL ES 1.00 effects):** `crt_vhs`, `datamosh`, `dither`, `droste`, `edge_neon`, `halftone`, `hexpixel`, `kaleido_tiles`, `lens`, `particles`, `plasma`, `polygonize`, `slit_scan`, `thermal`, `tunnel`, `voronoi_cells`, `waves`, `passthrough` — with live uniform sliders and BPM (`30`–`240`) / `pulse_amount` (`0.0`–`2.0`).
+
+### Media, Control & Networking
+- **Web UI** on HTTP **`:8080`** and optional HTTPS **`:8443`** (for phone camera access).
+- **Media sources:** `~/vj/media`, **USB hotplug rescan**, and optional read-only Telegram bot media (`~/telegrammediabot/bot_media`).
+- **Background FFmpeg transcoder** pinned to a configurable CPU core and `nice` level, plus disk-cached `120×68` JPEG thumbnails.
+- **Telegram command queue** support (`~/vj/vj_commands.jsonl`).
+- **Wi-Fi fallback captive portal** (`mx9_wifi_fallback.py`) that spins up an AP if the box boots offline.
+
+---
+
+## Project Layout
+
+| Path | Description |
+|------|-------------|
+| `vj_server.py` | Main web-controlled VJ server, ALSA beat engine, camera pipeline, transcoder, and API |
+| `vj_gst_renderer.py` | GStreamer 2-deck GPU renderer, projection warp, uber-shader, and auto decoder selection |
+| `shader-lab/` | Standalone live Shader Lab web UI (`:8090`) and 18 GLSL ES 1.00 effects |
 | `glsl/` | Core fragment shaders (`chroma`, `kaleido`, `mirror`, `posterize`) |
-| `mx9_wifi_fallback.py` | Captive-portal Wi-Fi fallback hotspot if the box boots offline |
-| `gl_effects_test.sh` | Quick CLI benchmark/test script for hardware-decoded video + GL effects |
-| `docs/RK3229_INSTALL.md` | Original Armbian / Multitool / NAND flashing guide for the MX9 4K (RK3229) reference box |
+| `mx9_wifi_fallback.py` | Captive-portal Wi-Fi fallback hotspot |
+| `gl_effects_test.sh` | CLI benchmark/test script for hardware-decoded video + GL effects |
+| `docs/RK3229_INSTALL.md` | Armbian / Multitool / NAND flashing guide for the MX9 4K (RK3229) reference box |
 
 ---
 
@@ -42,48 +85,24 @@ DISPLAY=:0 ./run.sh
 ```
 Open `http://<box-ip>:8090` from any phone, tablet, or laptop on the same network.
 
-Environment variables (optional):
-- `DISPLAY` (default `:0`)
-- `XAUTHORITY` (default `$HOME/.Xauthority`)
-- `XDG_RUNTIME_DIR` (default `/tmp/runtime-$(id -un)`)
-- `SHADER_LAB_PORT` (default `8090`)
+Optional environment variables: `DISPLAY` (`:0`), `XAUTHORITY` (`$HOME/.Xauthority`), `XDG_RUNTIME_DIR` (`/tmp/runtime-$(id -un)`), `SHADER_LAB_PORT` (`8090`).
 
 ### 2. Full VJ Server
 ```bash
 python3 vj_server.py
 ```
+Open `http://<box-ip>:8080` (or `https://<box-ip>:8443` when using a phone camera).
+
 Optional environment variables:
 - `TVJ_GLSL_DIR` — override the shader directory (defaults to `./glsl` next to `vj_gst_renderer.py`)
 - `TVJ_H264_DECODER` — force a specific GStreamer H.264 decoder (otherwise auto-detects `v4l2slh264dec` → `v4l2h264dec` → `avdec_h264`)
 
-### Requirements (on Linux target)
-- Python 3
-- GStreamer 1.0 with `gi` bindings, GL plugins (`glupload`, `glcolorconvert`, `glshader`, `glvideomixer`, `glimagesink`)
+### Requirements (Linux target)
+- Python 3, `numpy`, `opencv-python` (`cv2`)
+- GStreamer 1.0 with `gi` bindings and GL plugins (`glupload`, `glcolorconvert`, `glshader`, `glvideomixer`, `glimagesink`)
 - EGL / OpenGL ES 2.0 driver (e.g., Mesa **Lima** for Mali-400/450, **Panfrost** for newer Mali, etc.)
 - X11 display running on `:0`
-- Hardware H.264 decoder (`v4l2slh264dec` on Rockchip stateless V4L2; other boards may use `v4l2h264dec` or software `avdec_h264`)
-
----
-
-## Audio-Reactive System
-
-`vj_server.py` includes live **ALSA audio capture** (using a **webcam mic**, USB mic, or line-in as sound input) with real-time **BPM & beat detection**, falling back automatically to **timed random mode** when no reliable beat is detected.
-
-- **Live webcam input:** Supports a connected webcam as a live video feed for real-time effects (including audio-driven `camera_reactive` opacity)
-- **Playback modes:** `beat` (clip/effect switching on bar counts), `timed`, and `full`
-- **Modulation sources:** `beat_pulse`, `bass`, `mid`, `high`, and `energy`
-- **Extra reactive controls:** configurable `reactive_amount` (`0..1`), beat zoom `punch`, `camera_reactive` opacity, and configurable beat/bar intervals (`0`–`1024`)
-- **Default per-effect audio mapping (`DEFAULT_EFFECT_AUDIO_MAP`):**
-
-| Audio Source | Effects Mapped |
-|--------------|----------------|
-| `beat_pulse` | `mirror`, `invert` |
-| `bass` | `kaleido`, `pixelate`, `glitch` |
-| `mid` | `posterize`, `hue` |
-| `high` | `edge`, `chroma` |
-| `energy` | `saturate`, `glow`, `vignette`, `gradient` |
-
-`shader-lab` also supports manual/live **BPM (`30`–`240`)** and **`pulse_amount` (`0.0`–`2.0`)** modulation for standalone shader testing.
+- Optional: `ffmpeg` (for background transcoding & thumbnails), ALSA capture device (webcam/USB mic or line-in), USB/phone webcam
 
 ---
 
