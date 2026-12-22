@@ -1,0 +1,49 @@
+# Disk images & large binaries
+*.img
+*.img.xz
+*.img.gz
+*.iso
+*.exe
+
+# Python & tool caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.opencode/
+
+# Local logs & diskpart scratch output
+*.log
+dp-cmd.txt
+dp-err.txt
+dp-out.txt
+write-log.txt
+
+# One-off local diskpart, SD-flashing scratch & SSH scripts
+diskpart-*.bat
+box_settings.ps1
+deploy_homography.ps1
+ssh_ab_projection.ps1
+ssh_check_live.ps1
+check-mbr*.ps1
+final-write.ps1
+force-rescan.ps1
+rescan.ps1
+run-diskpart*.ps1
+run-diskpart*.bat
+scan_ips.bat
+sd-diag.ps1
+sd-prep-*.bat
+sd-prep-*.ps1
+test-write*.ps1
+verify-*.ps1
+verify-*.bat
+write-*.ps1
+write-*.bat
+GL
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

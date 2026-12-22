@@ -1,0 +1,209 @@
+{
+  "shaders": [
+    {
+      "id": "passthrough",
+      "name": "Originale (passthrough)",
+      "desc": "Nessun effetto: riferimento per confrontare costo GPU/CPU.",
+      "file": "passthrough.frag",
+      "uniforms": []
+    },
+    {
+      "id": "crt_vhs",
+      "name": "CRT / VHS estremo",
+      "desc": "Barrel, scanline, maschera fosfori RGB, bleed cromatico, tear di riga e rumore.",
+      "file": "crt_vhs.frag",
+      "uniforms": [
+        {"name": "u_amt", "label": "Intensit\u00e0", "min": 0.0, "max": 1.5, "default": 1.0},
+        {"name": "u_barrel", "label": "Distorsione barrel", "min": 0.0, "max": 1.0, "default": 0.45},
+        {"name": "u_scan", "label": "Scanline / maschera", "min": 0.0, "max": 1.5, "default": 0.9},
+        {"name": "u_noise", "label": "Rumore", "min": 0.0, "max": 1.5, "default": 0.6}
+      ]
+    },
+    {
+      "id": "tunnel",
+      "name": "Tunnel infinito",
+      "desc": "Coordinate polari/logaritmiche con mirror-repeat: zoom continuo nel video.",
+      "file": "tunnel.frag",
+      "uniforms": [
+        {"name": "u_speed", "label": "Velocit\u00e0", "min": 0.0, "max": 2.5, "default": 1.0},
+        {"name": "u_scale", "label": "Scala tunnel", "min": 0.4, "max": 4.0, "default": 1.4},
+        {"name": "u_twist", "label": "Twist", "min": 0.0, "max": 2.0, "default": 0.6},
+        {"name": "u_tint", "label": "Tinta arcobaleno", "min": 0.0, "max": 1.0, "default": 0.4}
+      ]
+    },
+    {
+      "id": "droste",
+      "name": "Droste / specchio ricorsivo",
+      "desc": "Anelli logaritmici: il quadro si ripete dentro se stesso ruotando.",
+      "file": "droste.frag",
+      "uniforms": [
+        {"name": "u_speed", "label": "Velocità zoom", "min": 0.0, "max": 2.5, "default": 1.0},
+        {"name": "u_zoom", "label": "Fattore ricorsione", "min": 0.0, "max": 1.0, "default": 0.45},
+        {"name": "u_rot", "label": "Rotazione anelli", "min": 0.0, "max": 1.0, "default": 0.12},
+        {"name": "u_amt", "label": "Bordo anello", "min": 0.0, "max": 1.0, "default": 0.8}
+      ]
+    },
+    {
+      "id": "lens",
+      "name": "Twirl / lente gravitazionale",
+      "desc": "Vortice + lente/buco nero + ripple, tutto in 1 campionamento.",
+      "file": "lens.frag",
+      "uniforms": [
+        {"name": "u_amt", "label": "Intensità", "min": 0.0, "max": 1.5, "default": 1.0},
+        {"name": "u_twist", "label": "Twirl", "min": 0.0, "max": 3.0, "default": 1.3},
+        {"name": "u_bulge", "label": "Lente", "min": 0.0, "max": 1.0, "default": 0.6},
+        {"name": "u_ripple", "label": "Ripple", "min": 0.0, "max": 1.0, "default": 0.35},
+        {"name": "u_speed", "label": "Velocità", "min": 0.0, "max": 3.0, "default": 1.0}
+      ]
+    },
+    {
+      "id": "datamosh",
+      "name": "Datamosh / glitch a blocchi",
+      "desc": "Blocchi con offset pseudo-casuali, tear di riga e RGB split.",
+      "file": "datamosh.frag",
+      "uniforms": [
+        {"name": "u_amt", "label": "Intensità", "min": 0.0, "max": 1.0, "default": 0.8},
+        {"name": "u_blocks", "label": "Densità blocchi", "min": 0.0, "max": 1.0, "default": 0.4},
+        {"name": "u_chroma", "label": "RGB split", "min": 0.0, "max": 3.0, "default": 1.2},
+        {"name": "u_speed", "label": "Velocità", "min": 0.0, "max": 2.5, "default": 1.0}
+      ]
+    },
+    {
+      "id": "hexpixel",
+      "name": "Pixelate esagonale",
+      "desc": "Celle esagonali regolari con bordo scurito, 1 campionamento.",
+      "file": "hexpixel.frag",
+      "uniforms": [
+        {"name": "u_amt", "label": "Dimensione celle", "min": 0.0, "max": 1.0, "default": 0.5}
+      ]
+    },
+    {
+      "id": "dither",
+      "name": "Dither ordinato / 1-bit",
+      "desc": "Matrice Bayer 4x4 + quantizzazione, palette duotone ambra.",
+      "file": "dither.frag",
+      "uniforms": [
+        {"name": "u_amt", "label": "Mix effetto", "min": 0.0, "max": 1.0, "default": 1.0},
+        {"name": "u_levels", "label": "Livelli", "min": 2.0, "max": 8.0, "default": 2.0},
+        {"name": "u_tint", "label": "Duotone", "min": 0.0, "max": 1.0, "default": 1.0}
+      ]
+    },
+    {
+      "id": "thermal",
+      "name": "False color / termica",
+      "desc": "LUT procedurale nero > viola > rosso > arancio > giallo > bianco.",
+      "file": "thermal.frag",
+      "uniforms": [
+        {"name": "u_amt", "label": "Mix effetto", "min": 0.0, "max": 1.0, "default": 1.0},
+        {"name": "u_contrast", "label": "Contrasto", "min": 0.4, "max": 3.0, "default": 1.5}
+      ]
+    },
+    {
+      "id": "edge_neon",
+      "name": "Bordi neon",
+      "desc": "Roberts cross 4 tap + contorno neon con tinta ciclica.",
+      "file": "edge_neon.frag",
+      "uniforms": [
+        {"name": "u_amt", "label": "Mix effetto", "min": 0.0, "max": 1.0, "default": 1.0},
+        {"name": "u_thick", "label": "Spessore", "min": 0.4, "max": 4.0, "default": 1.5},
+        {"name": "u_gain", "label": "Guadagno", "min": 1.0, "max": 12.0, "default": 6.0},
+        {"name": "u_thresh", "label": "Soglia", "min": 0.0, "max": 0.5, "default": 0.06},
+        {"name": "u_hue", "label": "Tinta neon", "min": 0.0, "max": 1.0, "default": 0.55}
+      ]
+    },
+    {
+      "id": "kaleido_tiles",
+      "name": "Caleidoscopio + tiling",
+      "desc": "N settori specchiati con tiling infinito e zoom pulsante.",
+      "file": "kaleido_tiles.frag",
+      "uniforms": [
+        {"name": "u_sectors", "label": "Settori", "min": 2.0, "max": 16.0, "default": 6.0},
+        {"name": "u_zoom", "label": "Scala tiling", "min": 0.3, "max": 3.0, "default": 1.0},
+        {"name": "u_spin", "label": "Rotazione", "min": 0.0, "max": 2.0, "default": 0.6},
+        {"name": "u_amt", "label": "Zoom pulsante", "min": 0.0, "max": 1.0, "default": 0.5}
+      ]
+    },
+    {
+      "id": "waves",
+      "name": "Onde / rifrazione",
+      "desc": "Ripple liquido con shear verticale e separazione RGB leggera.",
+      "file": "waves.frag",
+      "uniforms": [
+        {"name": "u_amt", "label": "Intensità", "min": 0.0, "max": 2.0, "default": 1.0},
+        {"name": "u_speed", "label": "Velocità", "min": 0.0, "max": 3.0, "default": 1.0}
+      ]
+    },
+    {
+      "id": "polygonize",
+      "name": "Polygonize / mosaico poligonale",
+      "desc": "Celle di Voronoi animate con colore piatto dal centro cella, giunzioni scure e bordo luminoso (2 tap).",
+      "file": "polygonize.frag",
+      "uniforms": [
+        {"name": "u_size", "label": "Dimensione poligoni", "min": 0.0, "max": 1.0, "default": 0.30},
+        {"name": "u_border", "label": "Spessore giunzione", "min": 0.01, "max": 0.3, "default": 0.05},
+        {"name": "u_speed", "label": "Velocità", "min": 0.0, "max": 2.0, "default": 0.5},
+        {"name": "u_amt", "label": "Mix effetto", "min": 0.0, "max": 1.0, "default": 1.0}
+      ]
+    },
+    {
+      "id": "voronoi_cells",
+      "name": "Voronoi neon / vetro luminoso",
+      "desc": "Celle di Voronoi stile vetrata con membrane neon pulsanti sul beat e tinta cangiante (2 tap).",
+      "file": "voronoi_cells.frag",
+      "uniforms": [
+        {"name": "u_size", "label": "Dimensione celle", "min": 0.0, "max": 1.0, "default": 0.30},
+        {"name": "u_glow", "label": "Bagliore membrane", "min": 0.0, "max": 1.5, "default": 0.5},
+        {"name": "u_speed", "label": "Velocità", "min": 0.0, "max": 2.0, "default": 0.5},
+        {"name": "u_amt", "label": "Mix effetto", "min": 0.0, "max": 1.0, "default": 1.0}
+      ]
+    },
+    {
+      "id": "particles",
+      "name": "Particellare / scintille dal video",
+      "desc": "Tre strati di particelle luminose orbitanti, colorate dal video nel punto della cella, con pulsazione beat (4 tap).",
+      "file": "particles.frag",
+      "uniforms": [
+        {"name": "u_density", "label": "Densità particelle", "min": 0.0, "max": 1.0, "default": 0.30},
+        {"name": "u_size", "label": "Dimensione particelle", "min": 0.3, "max": 2.0, "default": 0.7},
+        {"name": "u_speed", "label": "Velocità", "min": 0.0, "max": 2.5, "default": 1.0},
+        {"name": "u_amt", "label": "Mix effetto", "min": 0.0, "max": 1.0, "default": 0.9}
+      ]
+    },
+    {
+      "id": "halftone",
+      "name": "Halftone RGB / retino tipografico",
+      "desc": "Retini ruotati per canale RGB con punti luminosi, 1 solo tap sul video.",
+      "file": "halftone.frag",
+      "uniforms": [
+        {"name": "u_size", "label": "Dimensione retino", "min": 0.0, "max": 1.0, "default": 0.45},
+        {"name": "u_angle", "label": "Rotazione retino", "min": 0.0, "max": 1.0, "default": 0.0},
+        {"name": "u_gain", "label": "Luminosità punti", "min": 0.5, "max": 3.0, "default": 1.4},
+        {"name": "u_amt", "label": "Mix effetto", "min": 0.0, "max": 1.0, "default": 1.0}
+      ]
+    },
+    {
+      "id": "slit_scan",
+      "name": "Slit-scan / time melt",
+      "desc": "Bande orizzontali con shift ondulatorio, jitter a scatti e separazione RGB: effetto fusione temporale (3 tap).",
+      "file": "slit_scan.frag",
+      "uniforms": [
+        {"name": "u_rows", "label": "Numero bande", "min": 8.0, "max": 96.0, "default": 36.0},
+        {"name": "u_speed", "label": "Velocità", "min": 0.0, "max": 2.5, "default": 1.0},
+        {"name": "u_amt", "label": "Intensità", "min": 0.0, "max": 1.5, "default": 1.0},
+        {"name": "u_split", "label": "Separazione RGB", "min": 0.0, "max": 4.0, "default": 1.2}
+      ]
+    },
+    {
+      "id": "plasma",
+      "name": "Plasma liquido neon",
+      "desc": "Campo plasma procedurale che distorce il video e aggiunge palette arcobaleno modulata dalla luminanza (1 tap).",
+      "file": "plasma.frag",
+      "uniforms": [
+        {"name": "u_speed", "label": "Velocità", "min": 0.0, "max": 2.5, "default": 1.0},
+        {"name": "u_amt", "label": "Distorsione", "min": 0.0, "max": 2.0, "default": 1.0},
+        {"name": "u_glow", "label": "Bagliore neon", "min": 0.0, "max": 1.5, "default": 0.5},
+        {"name": "u_hue", "label": "Tinta neon", "min": 0.0, "max": 1.0, "default": 0.1}
+      ]
+    }
+  ]
+}

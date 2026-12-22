@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Shader Lab
+GenericName=Test-bench shader GLSL ES 1.00 (Mali-400)
+Comment=Anteprima effetti shader su video/immagine di prova; UI web su :8090
+Exec=sh -c 'sudo -u nicola env DISPLAY=:0 XAUTHORITY=/home/nicola/.Xauthority XDG_RUNTIME_DIR=/tmp/runtime-nicola /home/nicola/shader-lab/run.sh'
+Icon=applications-graphics
+Terminal=false
+Categories=Graphics;Video;AudioVideo;

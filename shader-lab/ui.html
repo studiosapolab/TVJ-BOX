@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shader Lab — Mali-400</title>
+<style>
+  :root{
+    --bg:#15161a; --panel:#1e1f24; --panel2:#262830; --line:#33363f;
+    --txt:#e8e9ee; --dim:#9aa0ae; --accent:#3b82f6; --accent2:#60a5fa;
+    --ok:#34d399; --err:#f87171; --warn:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.2px}
+  header h1 span{color:var(--accent2)}
+  .badge{font-size:12px;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;min-width:82px;text-align:center}
+  .stat b{display:block;font-size:15px;font-weight:600;line-height:1.2}
+  .stat i{font-style:normal;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;cursor:pointer;transition:.12s}
+  .btn:hover{border-color:var(--accent);color:#fff}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#2f6fdd}
+  .btn.danger:hover{border-color:var(--err);color:var(--err)}
+  .btn.small{padding:3px 9px;font-size:12px;border-radius:7px}
+  main{display:grid;grid-template-columns:290px 1fr;gap:16px;padding:16px 18px 28px;max-width:1500px;margin:0 auto}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:0 0 10px;font-weight:600}
+  .shader-list{display:flex;flex-direction:column;gap:6px}
+  .shader-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid transparent;background:var(--panel2);cursor:pointer;transition:.12s}
+  .shader-item:hover{border-color:#44506a}
+  .shader-item.active{border-color:var(--accent);background:#1d2a44}
+  .shader-item .dot{width:8px;height:8px;border-radius:50%;background:#4b4f5c;flex:0 0 auto}
+  .shader-item.active .dot{background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+  .shader-item .nm{font-size:13px;font-weight:500}
+  .shader-item .cost{margin-left:auto;font-size:10px;color:var(--dim)}
+  .row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+  .row label.lbl{flex:0 0 120px;color:var(--dim);font-size:12.5px}
+  select,input[type=number]{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit;max-width:100%}
+  select:focus,input:focus{outline:none;border-color:var(--accent)}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:120px;height:5px;border-radius:4px;background:#3a3e4a;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent2);border:2px solid var(--panel);cursor:pointer;box-shadow:0 0 0 1px var(--accent)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent2);border:2px solid var(--panel);cursor:pointer}
+  .val{flex:0 0 56px;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--txt);background:var(--panel2);border-radius:6px;padding:2px 6px}
+  .u-row{display:grid;grid-template-columns:170px 1fr 64px;gap:10px;align-items:center;margin:9px 0}
+  @media (max-width:700px){.u-row{grid-template-columns:110px 1fr 56px}}
+  .u-row label{font-size:13px;color:#cfd3dd}
+  .desc{font-size:13px;color:var(--dim);margin:4px 0 10px}
+  .muted{color:var(--dim);font-size:12px}
+  #error{display:none;background:#2a1518;border:1px solid #7f2a33;color:#fecaca;border-radius:10px;padding:10px 12px;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin-bottom:14px}
+  #error.show{display:block}
+  .switch{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+  .pill.on{border-color:var(--ok);color:var(--ok)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+  .beat{display:flex;align-items:center;gap:8px}
+  .beatbar{flex:1;height:6px;border-radius:3px;background:#2d3039;overflow:hidden}
+  .beatbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#f472b6);transition:width .06s linear}
+  footer{padding:0 18px 22px;color:var(--dim);font-size:12px;max-width:1500px;margin:0 auto}
+  code{background:var(--panel2);padding:1px 5px;border-radius:5px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎛️ Shader <span>Lab</span></h1>
+  <span class="badge" id="glInfo">Mali-400 · GLES 2.0 · GLSL ES 1.00</span>
+  <span class="badge" id="statusBadge">…</span>
+  <div class="stats">
+    <div class="stat"><b id="stFps">–</b><i>FPS</i></div>
+    <div class="stat"><b id="stApp">–</b><i>CPU app</i></div>
+    <div class="stat"><b id="stXorg">–</b><i>CPU Xorg</i></div>
+    <button class="btn" id="btnPause" title="Pausa/riprendi il tempo (u_time)">⏸ Pausa</button>
+    <button class="btn danger" id="btnQuit" title="Chiude l'app e la finestra video">✕ Chiudi app</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>Shader</h2>
+      <div class="shader-list" id="shaderList"></div>
+      <div class="row" style="margin-top:10px;margin-bottom:0">
+        <button class="btn small" id="btnReload">↻ Ricarica shader</button>
+        <button class="btn small" id="btnNext">⏭ Prossimo</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Tempo &amp; beat</h2>
+      <div class="row">
+        <label class="lbl">Velocità tempo</label>
+        <input type="range" id="timeSpeed" min="0" max="3" step="0.05" value="1">
+        <span class="val" id="timeSpeedVal">1.00×</span>
+      </div>
+      <div class="row">
+        <label class="lbl">BPM</label>
+        <input type="range" id="bpm" min="60" max="200" step="1" value="120">
+        <span class="val" id="bpmVal">120</span>
+      </div>
+      <div class="row">
+        <label class="lbl">Pulse (audio)</label>
+        <input type="range" id="pulseAmt" min="0" max="1.5" step="0.05" value="0.8">
+        <span class="val" id="pulseAmtVal">0.80</span>
+      </div>
+      <div class="beat"><span class="muted">beat</span><div class="beatbar"><i id="beatBar"></i></div></div>
+      <div class="row">
+        <label class="switch"><input type="checkbox" id="cycleOn"> Auto-cycle shader</label>
+        <input type="number" id="cycleSec" min="1" max="120" step="1" value="8" style="width:70px"> <span class="muted">s</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div id="error" role="alert"></div>
+    <div class="card">
+      <h2>Sorgente di prova</h2>
+      <div class="grid2">
+        <div>
+          <div class="row">
+            <label class="lbl">Video test (GStreamer)</label>
+            <select id="selPattern"></select>
+          </div>
+          <div class="row">
+            <label class="lbl">Immagine</label>
+            <select id="selImage"></select>
+          </div>
+          <div class="row">
+            <label class="lbl">Video (file)</label>
+            <select id="selVideo"></select>
+          </div>
+        </div>
+        <div>
+          <div class="row">
+            <label class="lbl">Canvas</label>
+            <select id="selCanvas"></select>
+          </div>
+          <p class="muted" style="margin-top:10px">
+            Metti tuoi file in <code>~/shader-lab/media/</code> (PNG/JPG oppure OGV/MP4/WebM/MKV se il codec è disponibile).
+            La finestra video si apre sullo schermo della box; questa pagina la controlla da qualsiasi browser della rete.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Effetto attivo</h2>
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <strong id="shaderName" style="font-size:17px">–</strong>
+        <span class="pill" id="shaderId"></span>
+        <button class="btn small" id="btnReset" style="margin-left:auto">↺ Reset slider</button>
+      </div>
+      <p class="desc" id="shaderDesc"></p>
+      <div id="uniformBox"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  Pipeline: sorgente → <code>glupload</code> → <code>glcolorconvert</code> → <code>glshader</code> (GLSL ES 1.00) → <code>glimagesink</code> su Mali-400 (lima, EGL/GLES2).
+  Uniform globali disponibili negli shader: <code>u_time</code>, <code>u_pulse</code>, <code>u_aspect</code>, <code>u_height</code>.
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let ST = null;
+let activeId = null;
+let selected = {pattern:null, image:null, video:null, canvas:null};
+let lastMediaKey = "";
+const pending = {};
+
+async function post(cmd) {
+  try {
+    await fetch('/api/cmd', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(cmd)});
+  } catch(e) { console.warn('post failed', e); }
+}
+function sendThrottled(key, cmd, ms=70) {
+  if (pending[key]) return;
+  pending[key] = true;
+  post(cmd).finally(() => { setTimeout(() => { pending[key] = false; }, ms); });
+}
+function fmt(v) {
+  const a = Math.abs(v);
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(1);
+  return v.toFixed(2);
+}
+
+function buildPatterns() {
+  const sel = $('selPattern');
+  sel.innerHTML = '';
+  for (const p of ST.patterns) {
+    const o = document.createElement('option');
+    o.value = p.id; o.textContent = p.label; sel.appendChild(o);
+  }
+  const cur = ST.settings.source;
+  if (cur.kind === 'pattern') selected.pattern = cur.value;
+  sel.value = selected.pattern || ST.patterns[0].id;
+  selected.pattern = sel.value;
+  sel.onchange = () => { selected.pattern = sel.value; post({cmd:'set_source', kind:'pattern', value:sel.value}); };
+}
+function buildMedia() {
+  const m = ST.media;
+  const key = JSON.stringify(m);
+  const fill = (sel, items, placeholder, current) => {
+    const prev = current ?? sel.value;
+    sel.innerHTML = '';
+    if (!items.length) {
+      const o = document.createElement('option'); o.value=''; o.textContent = placeholder; sel.appendChild(o);
+      sel.value = '';
+      return prev;
+    }
+    for (const f of items) {
+      const o = document.createElement('option'); o.value = f; o.textContent = f; sel.appendChild(o);
+    }
+    if (items.includes(prev)) sel.value = prev;
+    else sel.value = items[0];
+    return sel.value;
+  };
+  const cur = ST.settings.source;
+  if (cur.kind === 'image' && m.images.includes(cur.value)) selected.image = cur.value;
+  if (cur.kind === 'video' && m.videos.includes(cur.value)) selected.video = cur.value;
+  if (key !== lastMediaKey) {
+    lastMediaKey = key;
+    selected.image = fill($('selImage'), m.images, '— nessuna immagine —', selected.image);
+    selected.video = fill($('selVideo'), m.videos, '— nessun video —', selected.video);
+    $('selImage').disabled = !m.images.length;
+    $('selVideo').disabled = !m.videos.length;
+  }
+  $('selImage').onchange = () => { if ($('selImage').value) { selected.image = $('selImage').value; post({cmd:'set_source', kind:'image', value:selected.image}); } };
+  $('selVideo').onchange = () => { if ($('selVideo').value) { selected.video = $('selVideo').value; post({cmd:'set_source', kind:'video', value:selected.video}); } };
+}
+function buildCanvases() {
+  const sel = $('selCanvas');
+  sel.innerHTML = '';
+  for (const c of ST.canvases) {
+    const o = document.createElement('option');
+    o.value = c[0] + 'x' + c[1]; o.textContent = c[2]; sel.appendChild(o);
+  }
+  selected.canvas = ST.settings.canvas[0] + 'x' + ST.settings.canvas[1];
+  sel.value = selected.canvas;
+  sel.onchange = () => {
+    selected.canvas = sel.value;
+    const [w,h] = sel.value.split('x').map(Number);
+    post({cmd:'set_canvas', w, h});
+  };
+}
+function buildShaderList() {
+  const box = $('shaderList');
+  box.innerHTML = '';
+  for (const s of ST.shaders) {
+    const d = document.createElement('div');
+    d.className = 'shader-item' + (s.id === activeId ? ' active' : '');
+    d.dataset.id = s.id;
+    const taps = (s.desc.match(/(\d)\s*(tap|campionament)/i) || [])[1];
+    d.innerHTML = `<span class="dot"></span><span class="nm"></span><span class="cost"></span>`;
+    d.querySelector('.nm').textContent = s.name;
+    if (taps) d.querySelector('.cost').textContent = taps + ' tap';
+    d.title = s.desc || s.name;
+    d.onclick = () => {
+      if (activeId === s.id) return;
+      applyLocalShader(s);
+      post({cmd:'set_shader', id:s.id});
+    };
+    box.appendChild(d);
+  }
+}
+function applyLocalShader(s) {
+  activeId = s.id;
+  for (const el of document.querySelectorAll('.shader-item')) {
+    el.classList.toggle('active', el.dataset.id === activeId);
+  }
+  $('shaderName').textContent = s.name;
+  $('shaderId').textContent = s.id;
+  $('shaderDesc').textContent = s.desc || '';
+  renderUniforms(s, null);
+}
+function renderUniforms(s, values) {
+  const box = $('uniformBox');
+  box.innerHTML = '';
+  if (!s.uniforms.length) {
+    box.innerHTML = '<p class="muted">Questo shader non ha slider: usa solo il tempo (u_time) e il pulse.</p>';
+    return;
+  }
+  for (const u of s.uniforms) {
+    const v = values && values[u.name] !== undefined ? values[u.name] : u.default;
+    const row = document.createElement('div');
+    row.className = 'u-row';
+    const lab = document.createElement('label');
+    lab.textContent = u.label;
+    const sl = document.createElement('input');
+    sl.type = 'range'; sl.min = u.min; sl.max = u.max;
+    sl.step = (u.max - u.min) <= 4 ? 0.01 : 0.1;
+    sl.value = v; sl.dataset.uname = u.name;
+    const out = document.createElement('span');
+    out.className = 'val'; out.textContent = fmt(v);
+    sl.oninput = () => {
+      out.textContent = fmt(parseFloat(sl.value));
+      sendThrottled('u_' + u.name, {cmd:'set_uniform', name:u.name, value:parseFloat(sl.value)});
+    };
+    sl.ondblclick = () => { sl.value = u.default; sl.oninput(); };
+    row.appendChild(lab); row.appendChild(sl); row.appendChild(out);
+    box.appendChild(row);
+  }
+}
+function syncUniformValues(values) {
+  for (const sl of document.querySelectorAll('#uniformBox input[type=range]')) {
+    if (document.activeElement === sl) continue;
+    const v = values[sl.dataset.uname];
+    if (v === undefined) continue;
+    if (Math.abs(parseFloat(sl.value) - v) > 0.005) {
+      sl.value = v;
+      if (sl.nextElementSibling) sl.nextElementSibling.textContent = fmt(v);
+    }
+  }
+}
+
+function applyState(first) {
+  const s = ST.settings, st = ST.stats;
+  if (first) {
+    buildPatterns(); buildMedia(); buildCanvases();
+    $('timeSpeed').value = s.time_speed;
+    $('timeSpeedVal').textContent = Number(s.time_speed).toFixed(2) + '×';
+    $('bpm').value = s.bpm; $('bpmVal').textContent = Math.round(s.bpm);
+    $('pulseAmt').value = s.pulse_amount; $('pulseAmtVal').textContent = Number(s.pulse_amount).toFixed(2);
+    $('cycleOn').checked = !!s.cycle.enabled; $('cycleSec').value = s.cycle.seconds;
+    $('btnPause').textContent = s.paused ? '▶ Riprendi' : '⏸ Pausa';
+  } else {
+    buildMedia();
+  }
+  // shader list & active shader
+  const curShader = ST.shaders.find(x => x.id === s.shader);
+  if (curShader && curShader.id !== activeId) {
+    buildShaderList();
+    applyLocalShader(curShader);
+  } else {
+    // keep active highlight in sync (es. auto-cycle)
+    for (const el of document.querySelectorAll('.shader-item')) el.classList.toggle('active', el.dataset.id === activeId);
+  }
+  syncUniformValues(s.uniforms);
+
+  // stats
+  $('stFps').textContent = st.running ? st.fps.toFixed(1) : '–';
+  $('stApp').textContent = st.app_cpu.toFixed(1) + '%';
+  $('stXorg').textContent = st.xorg_cpu.toFixed(1) + '%';
+  const gl = $('glInfo');
+  if (st.gl) gl.textContent = st.gl + ' · GLES 2.0 · GLSL ES 1.00';
+  const badge = $('statusBadge');
+  if (st.error) { badge.textContent = '⚠ errore'; badge.style.color = 'var(--warn)'; badge.style.borderColor = 'var(--warn)'; }
+  else if (st.running) { badge.textContent = '● ' + s.shader; badge.style.color = 'var(--ok)'; badge.style.borderColor = 'var(--ok)'; }
+  else { badge.textContent = '○ fermo'; badge.style.color = ''; badge.style.borderColor = ''; }
+  const eb = $('error');
+  if (st.error) { eb.textContent = '⚠ ' + st.error; eb.classList.add('show'); }
+  else { eb.classList.remove('show'); eb.textContent = ''; }
+
+  // beat bar
+  $('beatBar').style.width = Math.min(100, Math.max(0, (st.pulse / 1.5) * 100)) + '%';
+}
+
+async function poll(first=true) {
+  try {
+    const r = await fetch('/api/state', {cache:'no-store'});
+    ST = await r.json();
+    if (first) {
+      activeId = ST.settings.shader;
+      buildShaderList();
+      applyLocalShader(ST.shaders.find(x => x.id === activeId) || ST.shaders[0]);
+    }
+    applyState(first);
+  } catch(e) { /* box occupata o app chiusa */ }
+}
+poll(true);
+setInterval(() => poll(false), 600);
+
+$('timeSpeed').oninput = () => {
+  const v = parseFloat($('timeSpeed').value);
+  $('timeSpeedVal').textContent = v.toFixed(2) + '×';
+  sendThrottled('ts', {cmd:'set_time', speed:v});
+};
+$('bpm').oninput = () => {
+  const v = parseFloat($('bpm').value);
+  $('bpmVal').textContent = v;
+  sendThrottled('bpm', {cmd:'set_bpm', bpm:v});
+};
+$('pulseAmt').oninput = () => {
+  const v = parseFloat($('pulseAmt').value);
+  $('pulseAmtVal').textContent = v.toFixed(2);
+  sendThrottled('pulse', {cmd:'set_bpm', pulse_amount:v});
+};
+$('cycleOn').onchange = () => post({cmd:'set_cycle', enabled:$('cycleOn').checked});
+$('cycleSec').onchange = () => post({cmd:'set_cycle', seconds:parseFloat($('cycleSec').value) || 8});
+$('btnPause').onclick = () => {
+  const paused = !(ST && ST.settings.paused);
+  $('btnPause').textContent = paused ? '▶ Riprendi' : '⏸ Pausa';
+  post({cmd:'set_time', paused});
+};
+$('btnNext').onclick = () => post({cmd:'cycle_next'});
+$('btnReset').onclick = () => { post({cmd:'uniforms_reset'}); };
+$('btnReload').onclick = () => { activeId = null; post({cmd:'reload'}); };
+$('btnQuit').onclick = () => { if (confirm('Chiudere Shader Lab e la finestra video?')) post({cmd:'quit'}); };
+</script>
+</body>
+</html>
