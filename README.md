@@ -52,7 +52,9 @@ Environment variables (optional):
 ```bash
 python3 vj_server.py
 ```
-Optional: set `TVJ_GLSL_DIR` to override the shader directory (defaults to `./glsl` next to `vj_gst_renderer.py`).
+Optional environment variables:
+- `TVJ_GLSL_DIR` — override the shader directory (defaults to `./glsl` next to `vj_gst_renderer.py`)
+- `TVJ_H264_DECODER` — force a specific GStreamer H.264 decoder (otherwise auto-detects `v4l2slh264dec` → `v4l2h264dec` → `avdec_h264`)
 
 ### Requirements (on Linux target)
 - Python 3

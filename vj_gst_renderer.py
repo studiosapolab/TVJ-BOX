@@ -36,6 +36,26 @@ from gi.repository import Gst, GObject
 Gst.init(None)
 
 
+def _select_h264_decoder():
+    """Pick the best available GStreamer H.264 decoder plugin.
+
+    Honors TVJ_H264_DECODER env override, otherwise probes in order:
+      v4l2slh264dec (Rockchip/Allwinner stateless V4L2, zero-copy DMA_DRM)
+      -> v4l2h264dec (stateful V4L2 on Raspberry Pi / Amlogic / others)
+      -> avdec_h264  (software fallback via FFmpeg/libav)
+    """
+    override = os.environ.get("TVJ_H264_DECODER", "").strip()
+    candidates = [override] if override else []
+    candidates += ["v4l2slh264dec", "v4l2h264dec", "avdec_h264"]
+    for name in candidates:
+        if name and Gst.ElementFactory.find(name) is not None:
+            return name
+    return candidates[0]
+
+
+H264_DECODER = _select_h264_decoder()
+
+
 def _f32(v):
     """Wrap Python float as G_TYPE_FLOAT (gfloat) for GStreamer glshader uniforms."""
     return GObject.Value(GObject.TYPE_FLOAT, float(v))
@@ -986,7 +1006,7 @@ class GStreamerRenderer:
             f"! queue max-size-buffers=30 max-size-time=0 "
             f"! h264parse "
             f"! video/x-h264,stream-format=byte-stream,alignment=au "
-            f"! v4l2slh264dec "
+            f"! {H264_DECODER} "
             f"! glupload "
             f"! glcolorconvert "
             f"! glshader name=fx "
@@ -1367,7 +1387,7 @@ class GStreamerRenderer:
             "caps",
             Gst.Caps.from_string("video/x-h264,stream-format=byte-stream,alignment=au"),
         )
-        dec = Gst.ElementFactory.make("v4l2slh264dec", f"{name}_dec")
+        dec = Gst.ElementFactory.make(H264_DECODER, f"{name}_dec")
         up = Gst.ElementFactory.make("glupload", f"{name}_up")
         cc = Gst.ElementFactory.make("glcolorconvert", f"{name}_cc")
         sh = Gst.ElementFactory.make("glshader", f"{name}_fx")
