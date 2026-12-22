@@ -123,6 +123,7 @@ Optional environment variables:
 
 ## Roadmap / TODO
 - [ ] **OSC control** (receive OSC messages to trigger clips, effects, BPM/beat sync, and parameters)
+- [ ] **Multi-language UI (i18n)** (English, Italian, and community translations — UI is currently Italian)
 - [ ] Finish `shader-lab/` standalone UI and integrate additional shaders into `vj_server.py`
 - [ ] Test & verify on non-RK3229 SBCs / TV boxes (Allwinner, Amlogic, Raspberry Pi, other Rockchip boards)
 
