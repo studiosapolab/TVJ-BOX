@@ -108,6 +108,13 @@ Optional environment variables:
 
 ---
 
+## Roadmap / TODO
+- [ ] **OSC control** (receive OSC messages to trigger clips, effects, BPM/beat sync, and parameters)
+- [ ] Finish `shader-lab/` standalone UI and integrate additional shaders into `vj_server.py`
+- [ ] Test & verify on non-RK3229 SBCs / TV boxes (Allwinner, Amlogic, Raspberry Pi, other Rockchip boards)
+
+---
+
 ## Docs
 - [docs/RK3229_INSTALL.md](docs/RK3229_INSTALL.md) — Reference installation & flashing guide for RK3229 / MX9 4K boxes
 - [PROJECT_STATUS_AND_DIRECTION.md](PROJECT_STATUS_AND_DIRECTION.md) — Architecture notes (zero-copy `DMA_DRM` vs Pygame) and roadmap
